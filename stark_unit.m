@@ -1,39 +1,3 @@
-// This function returns the polynmoial f described in A.1, together with beta
-function AlgebraicPolynomial()
-  _<x> := PolynomialRing(Rationals());
-  k<beta> := NumberField(x^3 - x^2 + 5*x + 1);
-  assert ClassNumber(k) eq 3;
-  assert Discriminant(Integers(k)) eq -588;
-  H := HilbertClassField(k);
-  Q7<zeta7> := CyclotomicField(7);
-  Q7plus<lambda7> := sub<Q7 | zeta7 + zeta7^(-1)>;
-  k7plus := Compositum(Q7plus, k);
-  assert IsIsomorphic(k7plus, H);
-  Q3<zeta3> := CyclotomicField(3);
-  K := CompositeFields(Q3, H)[1];
-  _<x> := PolynomialRing(K);
-  f := x^6 - (beta^2 - 4*beta + 1)*x^5 + (-7*beta^2 + 10*beta + 5)*x^4 - 
-       (22*beta^2 + 17*beta + 6)*x^3 + (-7*beta^2 + 10*beta + 5)*x^2 -
-       (beta^2 - 4*beta + 1)*x + 1;
-  return f, beta;
-end function;
-
-// This functions creates a complex polynomial corresponding to f
-// under an emebdding of the number field into C that sends beta to a real root
-function AnalyticPolynomial(f, beta : prec := Precision(GetDefaultRealField()))
-  K := BaseRing(f);
-  CC<i> := ComplexField(prec);
-  // Here we choose an embdding of K into CC 
-  roots := [r[1] : r in Roots(DefiningPolynomial(K),CC)];
-  embs := [hom<K -> CC | r> : r in roots];
-  // Here also lt 1 will work, as the complex roots have imaginary part ~ 2.2
-  assert exists(h){h : h in embs | Abs(Im(h(beta))) lt 10^(-prec div 2)};
-  CCx<x> := PolynomialRing(CC);
-  htilde := hom< Parent(f) -> CCx | h, x>;
-  ftilde := htilde(f);
-  return ftilde;
-end function;
-
 // size of the torsion part of the unit group
 function W(K)
   possible_cyc := &join{Set(EulerPhiInverse(m)) : m in Divisors(Degree(K))};
@@ -62,7 +26,8 @@ function SiegelPhi(u, v, z)
   end if;
   n_u := Floor(u);
   if n_u ne 0 then
-    return (-1)^n_u*Exp(pi*i*v*n_u)*SiegelPhi(u - n_u, v, z);
+    // Phi(u+n, v, z) = (-1)^n exp(-pi i n v) Phi(u, v, z)
+    return (-1)^n_u*Exp(-pi*i*v*n_u)*SiegelPhi(u - n_u, v, z);
   end if;
   // Now both u and v are in [0,1)
   // Q : Should we also bring z to the fundamental domain?
@@ -159,5 +124,77 @@ function AllStarks(K : prec := Precision(GetDefaultRealField()))
   assert has_root;
   emb_CC := hom<K -> CC | root>;
   starks := [StarkE(m_rcgf(c),frakf, emb_CC, J_idls) : c in coset_reps];
-  return starks;
+  // emb_CC is returned too, so that callers recognising elements of F
+  // use the same embedding of F as the values
+  return starks, emb_CC;
+end function;
+
+// Recognise z in CC as an element of the imaginary quadratic field F,
+// where g in CC is the image of F.1. Returns the element and the error.
+function RecogniseInImagQuad(z, F, g : denom_bd := 10^6)
+  CC := Parent(z);
+  b := Im(z)/Im(g);
+  a := Re(z) - b*Re(g);
+  ra := BestApproximation(Re(a), denom_bd);
+  rb := BestApproximation(Re(b), denom_bd);
+  x := ra + rb*F.1;
+  return x, Abs(z - (ra + rb*g));
+end function;
+
+// The characteristic polynomial over F of the Stark element E = StarkE(c),
+// i.e. prod_c (X - E(c)) over the cosets c of rcgf / J, recognised exactly.
+// The working precision is raised until the coefficients (whose size is about
+// prod max(1,|E(c)|)) are resolved. Errors if recognition fails.
+function StarkCharPoly(K : prec := 50)
+  F := BaseField(K);
+  s := AllStarks(K : prec := prec);
+  CC := Parent(s[1]);
+  // digits needed to see every coefficient to the units place, plus margin
+  size := &+[Max(0, Log(10, Abs(z))) : z in s];
+  prec := Ceiling(size) + prec + 30;
+  s, emb_CC := AllStarks(K : prec := prec);
+  CC := Parent(s[1]);
+  g := emb_CC(K!F.1);
+  CCX<X> := PolynomialRing(CC);
+  P := &*[X - z : z in s];
+  coeffs := [];
+  for c in Coefficients(P) do
+    x, err := RecogniseInImagQuad(c, F, g);
+    // the denominators allowed are <= 10^6, so a spurious match would leave an
+    // error of about 10^-12; the coefficients have absolute accuracy roughly
+    // 10^(size - prec), so we cannot ask for much more than 10^-30.
+    error if err gt 10^(-30), "could not recognise a coefficient over F", err;
+    Append(~coeffs, x);
+  end for;
+  return PolynomialRing(F)!coeffs;
+end function;
+
+// Returns eps in K and the exponent m such that zeta * E = eps^m for
+// a root of unity zeta in K, where E is a root of StarkCharPoly(K) and
+// m = 12 f w_f / W_K is the normalisation in testStarkUnit, so that
+//   L'_S(0, chi) = -(1/W_K) sum_sigma chi(sigma) log|eps^sigma|_w.
+// Here S = primes dividing the conductor f, so eps is an S-unit, and a
+// global unit when S has at least two finite places.
+function StarkUnitInK(K : prec := 50)
+  F := BaseField(K);
+  P := StarkCharPoly(K : prec := prec);
+  AK := AbelianExtension(K);
+  frakf := Conductor(AK);
+  UF, mUF := UnitGroup(F);
+  w_f := #[u : u in UF | mUF(u) - 1 in frakf];
+  f := Minimum(frakf);
+  mu, mmu := TorsionUnitGroup(AbsoluteField(K));
+  WK := #mu;
+  m := 12*f*w_f / WK;
+  error if not IsIntegral(m), "12 f w_f / W_K is not an integer", m;
+  m := Integers()!m;
+  rts := Roots(P, K);
+  error if #rts eq 0, "the characteristic polynomial of E has no root in K", P;
+  E := rts[1][1];
+  zeta := K!mmu(mu.1);
+  for k in [0..WK-1] do
+    ok, eps := IsPower(zeta^k*E, m);
+    if ok then return eps, m, P; end if;
+  end for;
+  error "Stark element is not a root of unity times an m-th power in K", m;
 end function;

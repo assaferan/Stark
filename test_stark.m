@@ -1,5 +1,5 @@
 AttachSpec("../CHIMP/CHIMP.spec"); // for NumberFieldExtra and AlgebraizeElementExtra
-import "stark_unit.m" : StarkE;
+import "stark_unit.m" : StarkE, StarkCharPoly, StarkUnitInK;
 
 // Magma has troubles with impriimitive characters,
 // so we work it out here
@@ -93,7 +93,34 @@ procedure testStarkUnit(K : prec := Precision(GetDefaultRealField()), B := 100)
   ps := [p : p in PrimesUpTo(B, F : coprime_to := frakf) | IsSplit(p)];
   ps_Kextra := [&+[K_to_Kextra(b)*Integers(Kextra) : b in Basis(p)] : p in ps];
   // Testing reciprocity
-  assert &and[&and[E_alg[c]^Norm(ps[i]) - E_alg[(m_rcgf(c)*ps[i])@@m_rcgf] in p : c in coset_reps] : i->p in ps_Kextra];
+  // E_alg is indexed by coset representatives of J, so map the class of c*p
+  // to its representative (when K is not the ray class field, J is nontrivial
+  // and the class itself is usually not a representative)
+  rep := func<x | [r : r in coset_reps | x - r in J][1]>;
+  assert &and[&and[E_alg[c]^Norm(ps[i]) - E_alg[rep((m_rcgf(c)*ps[i])@@m_rcgf)] in p : c in coset_reps] : i->p in ps_Kextra];
+end procedure;
+
+// testStarkUnit recognises each E(c) with CHIMP. Here we recognise the
+// characteristic polynomial of E over F directly (no external package), and check that E is an algebraic number in K with the
+// expected normalisation: its characteristic polynomial over F has
+// coefficients in O_F (it is recognised exactly), E = zeta*eps^m with
+// eps in K, and K(eps^(1/W_K))/F is abelian (Tate's criterion:
+// eps^(sigma - kappa(sigma)) is a W_K-th power for all sigma in Gal(K/F)).
+procedure testStarkUnitAlgebraic(K)
+  F := BaseField(K);
+  eps, m, P := StarkUnitInK(K);
+  printf "  char poly of E over F: %o, m = %o\n", P, m;
+  assert &and[IsIntegral(c) : c in Coefficients(P)];
+  Kabs := AbsoluteField(K);
+  mu, mmu := TorsionUnitGroup(Kabs);
+  WK := #mu;
+  zeta := K!mmu(mu.1);
+  A, _, mA := AutomorphismGroup(K);
+  for g in A do
+    sg := mA(g);
+    kap := [k : k in [0..WK-1] | sg(zeta) eq zeta^k][1];
+    assert IsPower(Kabs!(sg(eps)/eps^kap), WK);
+  end for;
 end procedure;
 
 // testing a cyclotomic field extension
@@ -107,4 +134,13 @@ testStarkUnit(K : prec := 100);
 // testing a quadratic extension which is not a ray 
 // class field
 K := ext<F | x^2 - 2>;
-testStarkUnit(K : prec := 200);
+// AlgebraizeElementsExtra fails at 200 and 400 digits here and succeeds at 800
+testStarkUnit(K : prec := 800);
+
+// The Stark elements here are S-units for S = {primes above 2}, not units:
+// 2 is inert in F, so S has one finite place and L'_S(0, 1) != 0
+// (Theorem 3.7 of Zhang's paper). E.g. for K = F(i), E has char poly
+// x^2 - 43232x + 256, and (E) is a power of the prime above 2.
+for K in [RelativeField(F, CyclotomicField(12)), ext<F | x^2 + 1>, ext<F | x^2 - 2>] do
+  testStarkUnitAlgebraic(K);
+end for;
