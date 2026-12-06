@@ -56,9 +56,10 @@ end function;
 // following Stark original paper p.223
 // Here, fraka = fraka_0 is representing the
 // ray class frakc
-// and frakf is the conductor
-// At the moment only works for the Ray class field
-function StarkERCF(fraka, frakf, emb_CC)
+// and frakf is the conductor.
+// Exact data for E(frakc) = Phi(u, v, theta)^(12 f): returns u, v in Q,
+// theta in F with Im(emb_CC(theta)) > 0, and f = Minimum(frakf).
+function StarkERCFData(fraka, frakf, emb_CC)
   O := Order(fraka);
   F := NumberField(O);
   // Should this be norm or minimum? check
@@ -71,11 +72,11 @@ function StarkERCF(fraka, frakf, emb_CC)
   assert is_principal;
   mu, nu := Explode(Basis(frakb*frakf));
   theta := (F!mu)/(F!nu);
-  theta_CC := emb_CC(theta);
-  if Im(theta_CC) lt 0 then
+  // Im(theta) is bounded away from 0 (theta is not real), so the sign
+  // test is reliable at any working precision.
+  if Im(emb_CC(theta)) lt 0 then
     mu, nu := nu, mu;
     theta := theta^(-1);
-    theta_CC := theta_CC^(-1);
   end if;
   mat_bf := Matrix(Rationals(), [Eltseq(bb) : bb in [mu,nu]]);
   sol := Solution(mat_bf, Vector(Rationals(),Eltseq(alpha)));
@@ -85,8 +86,14 @@ function StarkERCF(fraka, frakf, emb_CC)
   assert IsIntegral(f*u);
   assert IsIntegral(f*v);
   assert alpha/nu eq u*theta + v;
-  ret := StarkF(f*u, f*v, theta_CC, f);
-  return ret;
+  return u, v, theta, f;
+end function;
+
+function StarkERCF(fraka, frakf, emb_CC)
+  u, v, theta, f := StarkERCFData(fraka, frakf, emb_CC);
+  theta_CC := emb_CC(theta);
+  assert Im(theta_CC) gt 0;
+  return StarkF(f*u, f*v, theta_CC, f);
 end function;
 
 // This is E(c') for an arbitrary abelian extension
@@ -94,8 +101,10 @@ function StarkE(frakc_prime, frakf, emb_CC, J)
   return &*[StarkERCF(frakc_prime*j, frakf, emb_CC) : j in J];
 end function;
 
-// computes all the E(c) from [Stark, Lemma 7]
-function AllStarks(K : prec := Precision(GetDefaultRealField()))
+// The conductor frakf of K/F, a list of ideals representing the cosets of
+// J in the ray class group mod frakf, and the ideals of J, where J is the
+// kernel of the Artin map to Gal(K/F).
+function StarkCosetData(K)
   F := BaseField(K);
   // Verifying that F is imaginary quadratic
   QQ := Rationals();
@@ -112,18 +121,24 @@ function AllStarks(K : prec := Precision(GetDefaultRealField()))
   nm_gp := Domain(nm_gp_map);
   quo := hom<rcgf -> nm_gp | [m_rcgf(rcgf.i)@@nm_gp_map : i in [1..Ngens(rcgf)]]>;
   J := Kernel(quo);
-  // gens := [nm_gp_map(x)@@m_rcgf : x in Generators(nm_gp)];
-  // J := sub<rcgf | gens>;
   J_idls := [m_rcgf(j) : j in J];
   coset_reps := Transversal(rcgf, J);
-  UF, mUF := UnitGroup(F);
-  w_frakf := #[u : u in UF | mUF(u) - 1 in frakf];
-  f := Minimum(frakf);
-  CC<i> := ComplexField(prec);
+  return frakf, [m_rcgf(c) : c in coset_reps], J_idls;
+end function;
+
+// An embedding of K into CC (fixing the embedding of F used throughout)
+function StarkEmbedding(K, CC)
   has_root, root := HasRoot(DefiningPolynomial(K), CC);
   assert has_root;
-  emb_CC := hom<K -> CC | root>;
-  starks := [StarkE(m_rcgf(c),frakf, emb_CC, J_idls) : c in coset_reps];
+  return hom<K -> CC | root>;
+end function;
+
+// computes all the E(c) from [Stark, Lemma 7]
+function AllStarks(K : prec := Precision(GetDefaultRealField()))
+  frakf, coset_idls, J_idls := StarkCosetData(K);
+  CC<i> := ComplexField(prec);
+  emb_CC := StarkEmbedding(K, CC);
+  starks := [StarkE(c, frakf, emb_CC, J_idls) : c in coset_idls];
   // emb_CC is returned too, so that callers recognising elements of F
   // use the same embedding of F as the values
   return starks, emb_CC;
@@ -198,3 +213,49 @@ function StarkUnitInK(K : prec := 50)
   end for;
   error "Stark element is not a root of unity times an m-th power in K", m;
 end function;
+
+// Writes to filename (as JSON) the exact data needed to certify, with
+// rigorous ball arithmetic (certify_stark.py), that StarkCharPoly(K) is the
+// characteristic polynomial prod_c (X - E(c)) of Stark's elements:
+//   "F": coefficients of the defining polynomial of F (constant term first),
+//   "F1_im_sign": the sign of Im of the image of F.1 under the embedding used,
+//   "degree": [K : F],
+//   "exponent": 12 f,
+//   "cosets": for each coset c, a list over j in J of [u, v, theta_0, theta_1]
+//             with E(c) = prod_j Phi(u, v, theta)^(12 f),
+//             theta = theta_0 + theta_1 F.1,
+//   "P": the coefficients of StarkCharPoly(K) (constant term first), each
+//        as [a_0, a_1] meaning a_0 + a_1 F.1.
+// Rationals are written as strings "p/q".
+procedure WriteStarkCertificateData(K, filename : prec := 50)
+  F := BaseField(K);
+  frakf, coset_idls, J_idls := StarkCosetData(K);
+  P := StarkCharPoly(K : prec := prec);
+  // the same embedding as StarkCharPoly (AllStarks) uses; only the sign of
+  // Im(theta) and of Im(F.1) depend on it, and those are far from 0
+  emb_CC := StarkEmbedding(K, ComplexField(30));
+  im_sign := Sign(Im(emb_CC(K!F.1)));
+  assert im_sign ne 0;
+  // otherwise Write breaks long integers across lines with a backslash;
+  // the previous setting is restored after writing
+  cols := GetColumns();
+  SetColumns(0);
+  q := func<x | Sprintf("\"%o\"", Rationals()!x)>;
+  pair := func<x | Sprintf("[%o, %o]", q(Eltseq(x)[1]), q(Eltseq(x)[2]))>;
+  f := Minimum(frakf);
+  cosets := [];
+  for c in coset_idls do
+    terms := [];
+    for j in J_idls do
+      u, v, theta, f := StarkERCFData(c*j, frakf, emb_CC);
+      Append(~terms, Sprintf("[%o, %o, %o, %o]", q(u), q(v), q(Eltseq(theta)[1]), q(Eltseq(theta)[2])));
+    end for;
+    Append(~cosets, "[" cat Join(terms, ", ") cat "]");
+  end for;
+  json := Sprintf("{\"F\": [%o],\n \"F1_im_sign\": %o,\n \"degree\": %o,\n \"exponent\": %o,\n \"cosets\": [\n  %o\n ],\n \"P\": [%o]\n}\n",
+    Join([q(c) : c in Eltseq(DefiningPolynomial(F))], ", "), im_sign, Degree(K), 12*f,
+    Join(cosets, ",\n  "),
+    Join([pair(c) : c in Coefficients(P)], ", "));
+  Write(filename, json : Overwrite := true);
+  SetColumns(cols);
+end procedure;
