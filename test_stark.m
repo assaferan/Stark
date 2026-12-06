@@ -47,7 +47,7 @@ procedure testStarkUnitRCF(K : prec := Precision(GetDefaultRealField()))
   // checking Stark's equation holds for all chi in X
   eps := 10^(-10);
   for chi in Elements(X) do
-    unit_eqn := -1/(6*f*w_frakf) * &+[(CC!chi(m_rcgf(c)))*Log(AbsoluteValue(StarkE(m_rcgf(c),frakf,CC))) : c in rcgf];
+    unit_eqn := -1/(6*f*w_frakf) * &+[(CC!chi(m_rcgf(c)))*Log(AbsoluteValue(StarkE(m_rcgf(c),frakf,CC,[1*Order(frakf)]))) : c in rcgf];
     Lvalue := lfunc_der(chi, CC);
     assert Abs(Lvalue - unit_eqn) lt eps;
   end for;
@@ -118,6 +118,7 @@ end procedure;
 F := CyclotomicField(3);
 K := CyclotomicField(12);
 testStarkUnit(RelativeField(F,K) : prec := 100);
+testStarkUnitRCF(RelativeField(F,K) : prec := 100);
 // testing the same
 Fx<x> := PolynomialRing(F);
 K := ext<F | x^2 + 1>;

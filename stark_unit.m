@@ -191,7 +191,10 @@ function find_c_tau(fraka, CC)
   // the other element is then c tau
   tau := c_a^(-1)*(c*B[1]+d*B[2]);
   assert c_a*ideal<Order(fraka) | [1,tau]> eq fraka;
-  tau_CC := embed_quad(tau, CC);
+  // a = c_a (Z + Z tau) = c_a (Z + Z (-tau)), so we may orient tau to lie in
+  // the upper half plane under the fixed embedding of F.
+  tau_CC := EmbedImagQuad(tau, CC);
+  if Im(tau_CC) lt 0 then tau_CC := -tau_CC; end if;
   return CC!c_a, tau_CC;
 end function;
 
@@ -337,8 +340,8 @@ function StarkERCF(fraka, frakf, CC)
   //_<i> := CC;
   //pi := Pi(CC);
   // testing modularity properties
-  // assert TruncatedPhi(CC!u,CC!v+1,embed_quad(theta, CC)) eq -Exp(pi*i*u)*ret;
-  // assert TruncatedPhi(CC!u+1,CC!v+1,embed_quad(theta, CC)) eq -Exp(-pi*i*v)*ret;
+  // assert TruncatedPhi(CC!u,CC!v+1,theta_CC) eq -Exp(pi*i*u)*ret;
+  // assert TruncatedPhi(CC!u+1,CC!v+1,theta_CC) eq -Exp(-pi*i*v)*ret;
   return ret;
 end function;
 
@@ -483,7 +486,9 @@ function StarkUnitInK(K : prec := 50)
   m := 12*f*w_f / WK;
   error if not IsIntegral(m), "12 f w_f / W_K is not an integer", m;
   m := Integers()!m;
-  E := Roots(P, K)[1][1];
+  rts := Roots(P, K);
+  error if #rts eq 0, "the characteristic polynomial of E has no root in K", P;
+  E := rts[1][1];
   zeta := K!mmu(mu.1);
   for k in [0..WK-1] do
     ok, eps := IsPower(zeta^k*E, m);
