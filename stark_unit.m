@@ -11,6 +11,9 @@ function W(K)
   return K_cyc;
 end function;
 
+// Stark's Phi(u, v, z) = exp(pi i u (u z + v)) theta_1(u z + v, z) / eta(z),
+// [Stark, L-functions at s = 1. IV, Adv. Math. 35 (1980)], eq. (10) p. 207,
+// with theta_1 as in eq. (9) p. 207.
 function SiegelPhi(u, v, z)
   CC<i> := Parent(z);
   assert CC eq Parent(u) and CC eq Parent(v);
@@ -53,7 +56,10 @@ function embed_quad(tau, CC : Sign := 1)
   return tau_CC;
 end function;
 
-// following Stark original paper p.223
+// following Stark original paper p.223: E(c) = Phi(u, v, theta)^(12 f)
+// is eq. (45) in the proof of [Stark, Lemma 7], where b is integral, prime
+// to f, with ab principal, bf = [mu, nu], theta = mu/nu in the upper half
+// plane and alpha_0/nu = u theta + v.
 // Here, fraka = fraka_0 is representing the
 // ray class frakc
 // and frakf is the conductor.
@@ -96,7 +102,13 @@ function StarkERCF(fraka, frakf, emb_CC)
   return StarkF(f*u, f*v, theta_CC, f);
 end function;
 
-// This is E(c') for an arbitrary abelian extension
+// This is E(c') for an arbitrary abelian extension: E(c') = prod_{c in c'} E(c)
+// for K inside the ray class field K(f) [Stark, p. 224, before Lemma 8].
+// By [Stark, Lemma 8] the E(c') are conjugate algebraic integers in K with
+//   L'(0, chi) = -1/(6 f w(f)) sum_{c'} chi(c') log|E(c')|,
+// f the least positive integer in frakf and w(f) the number of roots of
+// unity congruent to 1 mod frakf, and E(c')^p = E(c' p) (mod P) for
+// first degree primes p of norm p prime to f.
 function StarkE(frakc_prime, frakf, emb_CC, J)
   return &*[StarkERCF(frakc_prime*j, frakf, emb_CC) : j in J];
 end function;

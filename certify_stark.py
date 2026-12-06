@@ -22,7 +22,10 @@ Every number below is a ball that is guaranteed to contain the true value.
 The argument. Write iota for the embedding of F used by stark_unit.m: it
 sends F.1 to the root of its defining polynomial whose imaginary part has
 the sign "F1_im_sign" recorded in the JSON file.
-  * By Stark's theorem, Q has coefficients in O_F.
+  * The E(c) are conjugate algebraic integers in K (Stark, L-functions at
+    s = 1. IV, Adv. Math. 35 (1980), Lemmas 7 and 8, pp. 222-224, with
+    E(c) defined by eq. (45) p. 223 and Phi by eqs. (9), (10) p. 207), so
+    Q has coefficients in O_F.
   * P has coefficients in Z[F.1], which lies in O_F (checked below).
   * A nonzero x in O_F has |iota(x)|^2 = N(x) >= 1.
 So if |Q_i - iota(P_i)| < 1 for every coefficient, then Q = P.
