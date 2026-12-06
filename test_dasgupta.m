@@ -16,10 +16,11 @@
 // proof of Theorem 5.12 by an exact computation in K.
 //
 // Of the 9 conjugates of eps_F over F, 6 give u18 = eps_w^18 for some root
-// eps_w of f, and these 6 match the 6 roots of f one-to-one. This is
-// consistent with the 6 places of K above the complex place of k;
-// the 3 conjugates that give no match should belong to the 3 places above
-// the real place of k, but we have not checked that matching directly.
+// eps_w of f, and these 6 match the 6 roots of f one-to-one. The other 3
+// give u18 = 1 exactly. Each conjugate is attached to the place of K where
+// |log|eps|| is largest; the 6 matched ones lie above the complex place of
+// k and the 3 with u18 = 1 above the real place. That attachment is made
+// numerically (the gap between the log sizes is large), the rest is exact.
 
 import "stark_unit.m" : StarkUnitInK;
 
@@ -66,7 +67,9 @@ rts := [r[1] : r in Roots(f)];
 assert #rts eq 6;
 
 wK := Roots(X^2 + X + 1, Kabs)[1][1];
+places := InfinitePlaces(Kabs);
 matched := [];
+trivial := 0;
 for h in G do
   if act(h, wK) ne wK then continue; end if;   // conjugates of eps_F over F
   e := act(h, eps);
@@ -74,7 +77,18 @@ for h in G do
   hits := [j : j -> r in rts | u18 eq r^18];
   assert #hits le 1;
   matched cat:= hits;
+  if #hits eq 0 then
+    assert u18 eq 1;
+    trivial +:= 1;
+  end if;
+  // the place where this conjugate is largest, and whether it lies above
+  // the real place of k (beta real there)
+  _, imax := Max([Abs(Log(Abs(Evaluate(e, pl)))) : pl in places]);
+  above_real := Abs(Im(Evaluate(beta, places[imax]))) lt 10^-10;
+  assert above_real eq (#hits eq 0);
 end for;
+assert trivial eq 3;
+print "the other 3 conjugates, above the real place of k, give u18 = 1 exactly";
 printf "conjugates of eps_F over F with u18 = eps_w^18: %o of 9\n", #matched;
 assert #matched eq 6;
 assert Set(matched) eq {1..6};
