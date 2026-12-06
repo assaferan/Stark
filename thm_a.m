@@ -17,7 +17,8 @@
 import "stark_unit.m" : StarkUnitInK;
 
 function GroupRingApply(act, x, a)
-  return &*[act(t[1], x)^(Integers()!t[2]) : t in a | t[2] ne 0];
+  // the empty product (a = 0) is 1
+  return &*([Parent(x)!1] cat [act(t[1], x)^(Integers()!t[2]) : t in a | t[2] ne 0]);
 end function;
 
 // the product of two group ring elements, with coefficients collected
@@ -129,7 +130,9 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
     sigma[a] := [g : g in Gk | g^-1*frQ in D][1];
   end for;
   // Theta_{S_Q}(0) = sum_a (1/2 - a/f) sigma_a^-1 * prod_{p | SigmaQ, p not | f} (1 - sigma_p^-1)
-  Theta := [<sigma[a]^-1, 1/2 - a/fL> : a in Keys(sigma)];
+  // several a can give the same sigma_a (when L is smaller than Q(zeta_f)),
+  // so the terms are collected by multiplying by 1
+  Theta := GroupRingMult([<sigma[a]^-1, 1/2 - a/fL> : a in Keys(sigma)], [<Id(G), 1>]);
   for p in SigmaQ do
     if fL mod p ne 0 then
       Theta := GroupRingMult(Theta, [<Id(G), 1>, <sigma[p mod fL]^-1, -1>]);

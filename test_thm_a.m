@@ -50,3 +50,15 @@ hits := [j : j -> r in rts | (eps / GroupRingApply(act, r, A))^e eq 1];
 printf "roots eps_w of f with eps = zeta * eps_w^A: %o\n", hits;
 assert #hits eq 1;
 print "Theorem A unit for S above {2, 3, 7} agrees with Dasgupta's unit, up to the Euler factors";
+
+// Regression: L = Q(sqrt -3, sqrt -2) has conductor 24 but degree 4, so two
+// values of a give each sigma_a, and both primes of SigmaQ divide 24.
+K2 := OptimizedRepresentation(AbsoluteField(NumberField([X^3 - 2, X^2 + X + 1, X^2 + 2])));
+eps2 := ThmAUnit(K2, Roots(X^3 - 2, K2)[1][1], [2, 3]);
+assert IsUnit(Integers(K2)!eps2) and eps2 ne 1;
+// Regression: here e Theta_{S_Q}(0) = 0 (L'_S(0, chi) = 0 for every chi),
+// so the Stark unit is 1.
+K3 := OptimizedRepresentation(AbsoluteField(NumberField([X^3 - 2, X^2 + X + 1, X^2 + 7])));
+eps3 := ThmAUnit(K3, Roots(X^3 - 2, K3)[1][1], [2, 3, 7]);
+assert eps3 eq 1;
+print "regressions: Theta with repeated sigma_a, and Theta = 0";
