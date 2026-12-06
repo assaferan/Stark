@@ -1,39 +1,3 @@
-// This function returns the polynmoial f described in A.1, together with beta
-function AlgebraicPolynomial()
-  _<x> := PolynomialRing(Rationals());
-  k<beta> := NumberField(x^3 - x^2 + 5*x + 1);
-  assert ClassNumber(k) eq 3;
-  assert Discriminant(Integers(k)) eq -588;
-  H := HilbertClassField(k);
-  Q7<zeta7> := CyclotomicField(7);
-  Q7plus<lambda7> := sub<Q7 | zeta7 + zeta7^(-1)>;
-  k7plus := Compositum(Q7plus, k);
-  assert IsIsomorphic(k7plus, H);
-  Q3<zeta3> := CyclotomicField(3);
-  K := CompositeFields(Q3, H)[1];
-  _<x> := PolynomialRing(K);
-  f := x^6 - (beta^2 - 4*beta + 1)*x^5 + (-7*beta^2 + 10*beta + 5)*x^4 - 
-       (22*beta^2 + 17*beta + 6)*x^3 + (-7*beta^2 + 10*beta + 5)*x^2 -
-       (beta^2 - 4*beta + 1)*x + 1;
-  return f, beta;
-end function;
-
-// This functions creates a complex polynomial corresponding to f
-// under an emebdding of the number field into C that sends beta to a real root
-function AnalyticPolynomial(f, beta : prec := Precision(GetDefaultRealField()))
-  K := BaseRing(f);
-  CC<i> := ComplexField(prec);
-  // Here we choose an embdding of K into CC 
-  roots := [r[1] : r in Roots(DefiningPolynomial(K),CC)];
-  embs := [hom<K -> CC | r> : r in roots];
-  // Here also lt 1 will work, as the complex roots have imaginary part ~ 2.2
-  assert exists(h){h : h in embs | Abs(Im(h(beta))) lt 10^(-prec div 2)};
-  CCx<x> := PolynomialRing(CC);
-  htilde := hom< Parent(f) -> CCx | h, x>;
-  ftilde := htilde(f);
-  return ftilde;
-end function;
-
 // This function computes the Siegel function Phi(tau,z) (as in A.3)
 // taking the product up to the M-th factor
 function TruncatedSiegel(tau, z, M)
@@ -62,65 +26,6 @@ function Siegel_ga(CC, tau, a1, a2, M)
   end for;
   return ret;
 end function;
-
-// The following computes Phi(tau, (a+b*tau)/7) using product of M terms
-function SiegelAt7Torsion(CC, a, b, M)
-  _<i> := CC;
-  tau := (1 + Sqrt(CC!3)*i)/2;
-  z := (a + b*tau)/7;
-  return TruncatedSiegel(tau, z, M);
-end function;
-
-// computing the c_{a,b} from A.4
-// !!! TODO - verify that this is the correct Stickelberger element
-function StickelbergerCoefficient(a,b)
-  nm := a^2 + a*b + b^2;
-  c := nm mod 7;
-  return 21 - 6*c;
-end function;
-
-// Construct P = \prod Siegel(a,b)^{c_{a,b}} and divide by Siegel(ref)^S,
-// S = \sum c_{a,b} (augmentation / kill net weight in the usual Siegel story).
-// Do NOT subtract the same constant from every exponent: \prod \Phi^{c_i-k}
-// equals P / (\prod \Phi_i)^k, not P / \Phi_ref^{sum c}.
-//
-// Magnitude: |P / Siegel(ref)^S| = |P| * |Siegel(ref)|^{-S}. If |Siegel(ref)|<1
-// and S is large, |Siegel(ref)|^{-S} is enormous (e.g. ref=(0,1), S=252 gives
-// ~10^{47} here). If |Siegel(ref)|>1, the ratio can be tiny instead. Until the
-// c_{a,b} match the theory for *this* Phi, P and Siegel(ref)^S need not cancel
-// in absolute value — only the correct Stickelberger data makes a true unit.
-// Optional RefA, RefB: use whatever A.4 fixes; for milder |u| while debugging,
-// try a pair with larger |Siegel| (e.g. (2,3) maximizes |Phi| among a,b in [0..6]).
-function ConstructUnit(CC, M : RefA := 0, RefB := 1)
-  S := &+[StickelbergerCoefficient(a,b) : a,b in [0..6] | a+b gt 0];
-  u := &*[SiegelAt7Torsion(CC,a,b,M)^StickelbergerCoefficient(a,b)
-	       : a, b in [0..6] | a + b gt 0];
-  return u / SiegelAt7Torsion(CC, RefA, RefB, M)^S;
-end function;
-
-// Exact roots of f in K = Q(zeta3, H); all have Norm 1 (verified for this f).
-// Use this to test Siegel output or to pin ε by the Galois/character rule in A.4
-// until ConstructUnit matches the theory (correct Phi, c_{a,b}, 42nd root).
-function StarkUnitAlgebraic()
-  f, beta := AlgebraicPolynomial();
-  K := BaseRing(f);
-  return [r[1] : r in Roots(f, K)];
-end function;
-
-function StarkUnit(M, prec : bd := 11035, RefA := 0, RefB := 1)
-  f, beta := AlgebraicPolynomial();
-  f_CC := AnalyticPolynomial(f, beta : prec := prec);
-  CC<i> := BaseRing(f_CC);
-  u := ConstructUnit(CC, M : RefA := RefA, RefB := RefB);
-  u_root := u^(1/42);
-  zeta42 := Exp(Pi(CC)*i/21);
-  sizes := [Abs(Evaluate(f_CC,u_root*zeta42^k)) : k in [0..41]];
-  size, k := Minimum(sizes);
-  assert size lt 10^(-bd);
-  eps := u_root*zeta42^k;
-  return k, eps;
-end function;
-
 procedure other_code_I_ran()
   _<x> := PolynomialRing(Rationals());
   k<beta> := NumberField(x^3 - x^2 + 5*x + 1);
@@ -253,6 +158,16 @@ function embed_quad(tau, CC : Sign := 1)
   return tau_CC;
 end function;
 
+// The fixed embedding of an imaginary quadratic field F into CC:
+// F.1 goes to the root of its minimal polynomial with Im > 0.
+// (Unlike embed_quad, this is a field embedding: it does not
+// choose a root separately for each element.)
+function EmbedImagQuad(x, CC)
+  F := Parent(x);
+  gen_CC := embed_quad(F.1, CC);
+  return &+[CC | (CC!c)*gen_CC^(j-1) : j -> c in Eltseq(x)];
+end function;
+
 // Here, a is an ideal in an imaginary quadratic field,
 // we find c in Q_>0, tau in H (upper half plane) 
 // such that 
@@ -358,7 +273,8 @@ function TruncatedPhiNew(u, v, z : M := 10)
   end if;
   n_u := Floor(u);
   if n_u ne 0 then
-    return (-1)^n_u*Exp(pi*i*v*n_u)*TruncatedPhiNew(u - n_u, v, z : M := M);
+    // Phi(u+n, v, z) = (-1)^n exp(-pi i n v) Phi(u, v, z)
+    return (-1)^n_u*Exp(-pi*i*v*n_u)*TruncatedPhiNew(u - n_u, v, z : M := M);
   end if;
   // Now both u and v are in [0,1)
   // Q : Should we also bring z to the fundamental domain?
@@ -395,16 +311,29 @@ function StarkERCF(fraka, frakf, CC)
   assert IsIntegral(f*u);
   assert IsIntegral(f*v);
   assert alpha/nu eq u*theta + v;
-  // we want theta, u theta  + v in H
-  // so u must be positive
-  // replacing mu by -mu, leads to replacing u by -u
-  // and theta by -theta
-  if u lt 0 then
+  // We need Im(theta) > 0 under the *fixed* embedding of F (the one sending
+  // F.1 to the root with positive imaginary part). Replacing mu by -mu
+  // replaces (u, theta) by (-u, -theta), so we flip according to the sign of
+  // Im(theta) and let TruncatedPhiNew deal with a negative u.
+  // (Previously we flipped when u < 0 and then embedded theta with embed_quad,
+  // which picks whichever root has Im > 0, i.e. silently uses the conjugate
+  // embedding of F when Im(theta) < 0. That left |E| correct but made the
+  // phase depend on the representative of the ray class.)
+  theta_CC := EmbedImagQuad(theta, CC);
+  if Im(theta_CC) lt 0 then
     u := -u;
     theta := -theta;
+    theta_CC := -theta_CC;
   end if;
-  theta_CC := embed_quad(theta, CC);
-  ret := TruncatedPhiNew(CC!u,CC!v,theta_CC)^(12*f);
+  assert alpha/nu eq u*theta + v;
+  // Truncation: the omitted factors of Theta1 are 1 + O(|q|^(M+1-u)) with
+  // |q| = exp(-2 pi Im theta), and raising to the 12f-th power multiplies the
+  // relative error by 12f. Choose M so the error is below 10^(-Precision(CC)).
+  // (A fixed M made the result stop improving past ~20 digits whatever the
+  // precision of CC.)
+  digits := Precision(CC) + 5 + Ceiling(Log(10, 12*f));
+  M := Ceiling(digits * Log(10.0) / (2 * Pi(RealField(20)) * Im(theta_CC))) + 2;
+  ret := TruncatedPhiNew(CC!u,CC!v,theta_CC : M := M)^(12*f);
   //_<i> := CC;
   //pi := Pi(CC);
   // testing modularity properties
@@ -493,4 +422,72 @@ function AllStarks(K : prec := Precision(GetDefaultRealField()))
   CC<i> := ComplexField(prec);
   starks := [StarkE(m_rcgf(c),frakf,CC, J_idls) : c in coset_reps];
   return starks;
+end function;
+
+// Recognise z in CC as an element of the imaginary quadratic field F,
+// with F embedded by EmbedImagQuad. Returns the element and the error.
+function RecogniseInImagQuad(z, F : denom_bd := 10^6)
+  CC := Parent(z);
+  g := EmbedImagQuad(F.1, CC);
+  b := Im(z)/Im(g);
+  a := Re(z) - b*Re(g);
+  ra := BestApproximation(Re(a), denom_bd);
+  rb := BestApproximation(Re(b), denom_bd);
+  x := ra + rb*F.1;
+  return x, Abs(z - EmbedImagQuad(x, CC));
+end function;
+
+// The characteristic polynomial over F of the Stark element E = StarkE(c),
+// i.e. prod_c (X - E(c)) over the cosets c of rcgf / J, recognised exactly.
+// The working precision is raised until the coefficients (whose size is about
+// prod max(1,|E(c)|)) are resolved. Errors if recognition fails.
+function StarkCharPoly(K : prec := 50)
+  F := BaseField(K);
+  s := AllStarks(K : prec := prec);
+  CC := Parent(s[1]);
+  // digits needed to see every coefficient to the units place, plus margin
+  size := &+[Max(0, Log(10, Abs(z))) : z in s];
+  prec := Ceiling(size) + prec + 30;
+  s := AllStarks(K : prec := prec);
+  CC := Parent(s[1]);
+  CCX<X> := PolynomialRing(CC);
+  P := &*[X - z : z in s];
+  coeffs := [];
+  for c in Coefficients(P) do
+    x, err := RecogniseInImagQuad(c, F);
+    // the denominators allowed are <= 10^6, so a spurious match would leave an
+    // error of about 10^-12; the coefficients have absolute accuracy roughly
+    // 10^(size - prec), so we cannot ask for much more than 10^-30.
+    error if err gt 10^(-30), "could not recognise a coefficient over F", err;
+    Append(~coeffs, x);
+  end for;
+  return PolynomialRing(F)!coeffs;
+end function;
+
+// Returns eps in K and the exponent m such that zeta * E = eps^m for
+// a root of unity zeta in K, where E is a root of StarkCharPoly(K) and
+// m = 12 f w_f / W_K is the normalisation in testStarkUnit, so that
+//   L'_S(0, chi) = -(1/W_K) sum_sigma chi(sigma) log|eps^sigma|_w.
+// Here S = primes dividing the conductor f, so eps is an S-unit, and a
+// global unit when S has at least two finite places.
+function StarkUnitInK(K : prec := 50)
+  F := BaseField(K);
+  P := StarkCharPoly(K : prec := prec);
+  AK := AbelianExtension(K);
+  frakf := Conductor(AK);
+  UF, mUF := UnitGroup(F);
+  w_f := #[u : u in UF | mUF(u) - 1 in frakf];
+  f := Minimum(frakf);
+  mu, mmu := TorsionUnitGroup(AbsoluteField(K));
+  WK := #mu;
+  m := 12*f*w_f / WK;
+  error if not IsIntegral(m), "12 f w_f / W_K is not an integer", m;
+  m := Integers()!m;
+  E := Roots(P, K)[1][1];
+  zeta := K!mmu(mu.1);
+  for k in [0..WK-1] do
+    ok, eps := IsPower(zeta^k*E, m);
+    if ok then return eps, m, P; end if;
+  end for;
+  error "Stark element is not a root of unity times an m-th power in K", m;
 end function;

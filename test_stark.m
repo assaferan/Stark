@@ -1,4 +1,4 @@
-import "stark_unit.m" : StarkE;
+import "stark_unit.m" : StarkE, StarkCharPoly, StarkUnitInK;
 
 function lfunc_der(chi, CC)
     chi0 := AssociatedPrimitiveCharacter(chi);
@@ -91,6 +91,29 @@ procedure testStarkUnit(K : prec := Precision(GetDefaultRealField()))
   end for;
 end procedure;
 
+// The test above only checks |E(c)|, so it cannot detect errors in the
+// phase of E. Here we check that E is an algebraic number in K with the
+// expected normalisation: its characteristic polynomial over F has
+// coefficients in O_F (it is recognised exactly), E = zeta*eps^m with
+// eps in K, and K(eps^(1/W_K))/F is abelian (Tate's criterion:
+// eps^(sigma - kappa(sigma)) is a W_K-th power for all sigma in Gal(K/F)).
+procedure testStarkUnitAlgebraic(K)
+  F := BaseField(K);
+  eps, m, P := StarkUnitInK(K);
+  printf "  char poly of E over F: %o, m = %o\n", P, m;
+  assert &and[IsIntegral(c) : c in Coefficients(P)];
+  Kabs := AbsoluteField(K);
+  mu, mmu := TorsionUnitGroup(Kabs);
+  WK := #mu;
+  zeta := K!mmu(mu.1);
+  A, _, mA := AutomorphismGroup(K);
+  for g in A do
+    sg := mA(g);
+    kap := [k : k in [0..WK-1] | sg(zeta) eq zeta^k][1];
+    assert IsPower(Kabs!(sg(eps)/eps^kap), WK);
+  end for;
+end procedure;
+
 // testing a cyclotomic field extension
 F := CyclotomicField(3);
 K := CyclotomicField(12);
@@ -103,3 +126,11 @@ testStarkUnit(K : prec := 100);
 // class field
 K := ext<F | x^2 - 2>;
 testStarkUnit(K : prec := 100);
+
+// The Stark elements here are S-units for S = {primes above 2}, not units:
+// 2 is inert in F, so S has one finite place and L'_S(0, 1) != 0
+// (Theorem 3.7 of Zhang's paper). E.g. for K = F(i), E has char poly
+// x^2 - 43232x + 256, and (E) is a power of the prime above 2.
+for K in [RelativeField(F, CyclotomicField(12)), ext<F | x^2 + 1>, ext<F | x^2 - 2>] do
+  testStarkUnitAlgebraic(K);
+end for;
