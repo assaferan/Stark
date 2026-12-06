@@ -3,6 +3,15 @@ recognised numerically by StarkCharPoly (stark_unit.m) is exactly the
 characteristic polynomial Q(X) = prod_c (X - E(c)) of Stark's elliptic
 units over the imaginary quadratic field F.
 
+What is certified is relative to the exported data: the script proves that
+P is the characteristic polynomial of the Phi-products described by the
+(u, v, theta) in the JSON file. It does not re-derive the ray class cosets,
+the subgroup J or the triples (u, v, theta) from K; those come from
+StarkCosetData and StarkERCFData in stark_unit.m, and that they match
+Stark's construction must be checked separately. The script only checks
+that the data is consistent: [K:F] cosets of equal size, 12 | exponent,
+f u and f v integral for f = exponent / 12, and Im(theta) > 0.
+
 Input: the JSON file written by WriteStarkCertificateData in stark_unit.m.
 
     python3 certify_stark.py data.json
@@ -54,11 +63,11 @@ def phi(u, v, theta):
     factor = acb(1)
     n_v = math.floor(Fraction(int(v.p), int(v.q)))
     if n_v != 0:
-        factor *= (-1) ** (n_v % 2) * exp_pi_i(n_v * u)
+        factor *= (-1) ** (n_v % 2) * exp_pi_i(arb(n_v * u))
         v = v - n_v
     n_u = math.floor(Fraction(int(u.p), int(u.q)))
     if n_u != 0:
-        factor *= (-1) ** (n_u % 2) * exp_pi_i(-n_u * v)
+        factor *= (-1) ** (n_u % 2) * exp_pi_i(arb(-n_u * v))
         u = u - n_u
     g = acb(arb(u)) * theta + acb(arb(v))
     theta1 = g.modular_theta(theta)[0]
@@ -76,6 +85,14 @@ def certify(data, prec_bits):
     assert g.imag > 0
 
     exponent = int(data["exponent"])
+    assert exponent % 12 == 0, "exponent must be 12 f"
+    f = exponent // 12
+    cosets = data["cosets"]
+    assert len(cosets) == int(data["degree"]), "need one coset per element of Gal(K/F)"
+    assert len({len(c) for c in cosets}) == 1, "all cosets of J have the same size"
+    for coset in cosets:
+        for u, v, _, _ in coset:
+            assert (f * rat(u)).q == 1 and (f * rat(v)).q == 1, "f u and f v must be integers"
     E = []
     for coset in data["cosets"]:
         val = acb(1)
@@ -92,6 +109,7 @@ def certify(data, prec_bits):
         assert rat(a).q == 1 and rat(b).q == 1, "P must have coefficients in Z[F.1]"
 
     worst = arb(0)
+    decided = True
     for i, (a, b) in enumerate(P):
         d = abs(Q[i] - (acb(arb(rat(a))) + acb(arb(rat(b))) * g))
         worst = max(worst, d, key=lambda x: x.upper())
@@ -99,8 +117,8 @@ def certify(data, prec_bits):
             # provably nonzero, so P != Q whatever the precision
             return "refuted", d, E
         if not d < 1:
-            return "undecided", worst, E
-    return "certified", worst, E
+            decided = False
+    return ("certified" if decided else "undecided"), worst, E
 
 
 def main():
@@ -114,8 +132,12 @@ def main():
             return 1
         if status == "certified":
             print(f"CERTIFIED at {prec} bits: max |Q_i - P_i| <= {worst.upper().str(5)}")
-            print(f"max radius of the E(c) balls: "
-                  f"{max((abs(e).rad() / abs(e).lower() for e in E), key=float).str(3)} (relative)")
+            if all(abs(e) > 0 for e in E):
+                rel = max((abs(e).rad() / abs(e).lower() for e in E), key=float)
+                print(f"max radius of the E(c) balls: {rel.str(3)} (relative)")
+            else:
+                rad = max((abs(e).rad() for e in E), key=float)
+                print(f"max radius of the E(c) balls: {rad.str(3)} (absolute)")
             return 0
         print(f"{prec} bits: not enough (max |Q_i - P_i| <= {worst.upper().str(5)})")
         prec *= 2

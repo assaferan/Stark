@@ -326,7 +326,8 @@ function StarkERCFData(fraka, frakf)
   // which picks whichever root has Im > 0, i.e. silently uses the conjugate
   // embedding of F when Im(theta) < 0. That left |E| correct but made the
   // phase depend on the representative of the ray class.)
-  assert Degree(F) eq 2;
+  assert Degree(F) eq 2 and BaseField(F) eq Rationals();
+  // Eltseq is then in the power basis 1, F.1
   b := Eltseq(theta)[2];
   assert b ne 0;
   if b lt 0 then
@@ -516,6 +517,7 @@ end function;
 // rigorous ball arithmetic (certify_stark.py), that StarkCharPoly(K) is the
 // characteristic polynomial prod_c (X - E(c)) of Stark's elements:
 //   "F": coefficients of the defining polynomial of F (constant term first),
+//   "degree": [K : F],
 //   "exponent": 12 f,
 //   "cosets": for each coset c, a list over j in J of [u, v, theta_0, theta_1]
 //             with E(c) = prod_j Phi(u, v, theta)^(12 f),
@@ -527,7 +529,9 @@ procedure WriteStarkCertificateData(K, filename : prec := 50)
   F := BaseField(K);
   frakf, coset_idls, J_idls := StarkCosetData(K);
   P := StarkCharPoly(K : prec := prec);
-  // otherwise Sprintf breaks long integers across lines with a backslash
+  // otherwise Write breaks long integers across lines with a backslash;
+  // the previous setting is restored after writing
+  cols := GetColumns();
   SetColumns(0);
   q := func<x | Sprintf("\"%o\"", Rationals()!x)>;
   pair := func<x | Sprintf("[%o, %o]", q(Eltseq(x)[1]), q(Eltseq(x)[2]))>;
@@ -541,9 +545,10 @@ procedure WriteStarkCertificateData(K, filename : prec := 50)
     end for;
     Append(~cosets, "[" cat Join(terms, ", ") cat "]");
   end for;
-  json := Sprintf("{\"F\": [%o],\n \"exponent\": %o,\n \"cosets\": [\n  %o\n ],\n \"P\": [%o]\n}\n",
-    Join([q(c) : c in Eltseq(DefiningPolynomial(F))], ", "), 12*f,
+  json := Sprintf("{\"F\": [%o],\n \"degree\": %o,\n \"exponent\": %o,\n \"cosets\": [\n  %o\n ],\n \"P\": [%o]\n}\n",
+    Join([q(c) : c in Eltseq(DefiningPolynomial(F))], ", "), Degree(K), 12*f,
     Join(cosets, ",\n  "),
     Join([pair(c) : c in Coefficients(P)], ", "));
   Write(filename, json : Overwrite := true);
+  SetColumns(cols);
 end procedure;
