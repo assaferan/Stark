@@ -19,8 +19,9 @@ Input: the JSON file written by WriteStarkCertificateData in stark_unit.m.
 Requires python-flint (pip install python-flint), which wraps Arb/FLINT.
 Every number below is a ball that is guaranteed to contain the true value.
 
-The argument. Write iota for the embedding of F sending F.1 to the root of
-its defining polynomial with positive imaginary part.
+The argument. Write iota for the embedding of F used by stark_unit.m: it
+sends F.1 to the root of its defining polynomial whose imaginary part has
+the sign "F1_im_sign" recorded in the JSON file.
   * By Stark's theorem, Q has coefficients in O_F.
   * P has coefficients in Z[F.1], which lies in O_F (checked below).
   * A nonzero x in O_F has |iota(x)|^2 = N(x) >= 1.
@@ -78,11 +79,14 @@ def certify(data, prec_bits):
     ctx.prec = prec_bits
     c0, c1, c2 = (rat(c) for c in data["F"])
     assert c2 == 1 and c0.q == 1 and c1.q == 1, "F.1 must be an algebraic integer"
-    # the root of X^2 + c1 X + c0 with Im > 0 (principal sqrt of a negative real)
+    # the root of X^2 + c1 X + c0 with Im of the recorded sign
+    # (acb(disc).sqrt() is the principal root, with Im > 0)
     disc = arb(c1) ** 2 - 4 * arb(c0)
     assert disc < 0
-    g = (acb(-arb(c1)) + acb(disc).sqrt()) / 2
-    assert g.imag > 0
+    sign = int(data["F1_im_sign"])
+    assert sign in (1, -1)
+    g = (acb(-arb(c1)) + sign * acb(disc).sqrt()) / 2
+    assert g.imag * sign > 0
 
     exponent = int(data["exponent"])
     assert exponent % 12 == 0, "exponent must be 12 f"
