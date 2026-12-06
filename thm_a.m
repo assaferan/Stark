@@ -159,3 +159,74 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   return eps, rec<recformat<iota, e, c, tau, eTheta, epsF, act> |
     iota := iota, e := e, c := c, tau := tau, eTheta := eTheta, epsF := epsF, act := act>;
 end function;
+
+// Tate's criterion: for eps in K, with K/k abelian, mu_W in K and gs the
+// elements of Gal(K/k), K(eps^(1/W))/k is abelian if and only if there are
+// alpha_s in K with eps^(s - kappa_s) = alpha_s^W and
+// alpha_s^(t - kappa_t) = alpha_t^(s - kappa_s) for all s, t, where
+// s(z) = z^kappa_s on mu_W. The alpha_s are unique up to mu_W, and the
+// condition does not depend on that choice.
+function IsAbelianKummer(act, gs, eps, W)
+  K := Parent(eps);
+  mu, mmu := TorsionUnitGroup(K);
+  z := K!mmu(mu.1)^(#mu div W);
+  kappa := AssociativeArray();
+  alpha := AssociativeArray();
+  for s in gs do
+    ks := [j : j in [0..W-1] | act(s, z) eq z^j];
+    assert #ks eq 1;
+    kappa[s] := ks[1];
+    ok, al := IsPower(act(s, eps) / eps^kappa[s], W);
+    if not ok then return false; end if;
+    alpha[s] := al;
+  end for;
+  for s in gs do
+    for t in gs do
+      if act(t, alpha[s]) / alpha[s]^kappa[t] ne act(s, alpha[t]) / alpha[t]^kappa[s] then
+        return false;
+      end if;
+    end for;
+  end for;
+  return true;
+end function;
+
+// Theorem A when F is not in K (Corollary 3.9): construct the Stark unit
+// for K' = KF with ThmAUnit, then descend to K as in Lemma 3.5 (Tate,
+// [Das99, Proposition 6.4.4]): eps^(W_K'/W_K) = zeta N_{K'/K}(eps') for
+// some zeta in mu(K). K is an absolute field with K/k abelian; the result
+// is checked with Tate's criterion. Returns eps, the embedding of K
+// defining w, the action of Aut(K) and the elements of Gal(K/k).
+function ThmAUnitDescent(K, beta, SigmaQ : prec := 50)
+  fk := MinimalPolynomial(beta);
+  dk := Discriminant(Integers(NumberField(fk)));
+  F := QuadraticField(dk);
+  G, _, mG := AutomorphismGroup(K);
+  act := func<g, x | mG(g)(x)>;
+  Gk := [g : g in G | act(g, beta) eq beta];
+  assert IsAbelian(sub<G | Gk>);
+  if IsSubfield(F, K) then
+    eps, data := ThmAUnit(K, beta, SigmaQ : prec := prec);
+    return eps, data`iota, act, Gk;
+  end if;
+  _<X> := PolynomialRing(K);
+  Kp := OptimizedRepresentation(AbsoluteField(ext<K | X^2 - dk>));
+  ok, emb := IsSubfield(K, Kp);
+  assert ok;
+  epsp, data := ThmAUnit(Kp, emb(beta), SigmaQ : prec := prec);
+  Krel := RelativeField(K, Kp);
+  N := K!Norm(Krel!epsp);
+  mu, mmu := TorsionUnitGroup(K);
+  WK := #mu;
+  r := data`e div WK;
+  assert r*WK eq data`e;
+  iota := func<x | data`iota(emb(x))>;
+  z := K!mmu(mu.1);
+  for j in [0..WK-1] do
+    ok, eps := IsPower(z^j*N, r);
+    if ok and IsAbelianKummer(act, Gk, eps, WK) then
+      assert IsUnit(Integers(K)!eps);
+      return eps, iota, act, Gk;
+    end if;
+  end for;
+  error "no root of zeta N(eps') satisfies Tate's criterion";
+end function;
