@@ -139,7 +139,7 @@ testStarkUnit(K : prec := 800);
 
 // The Stark elements here are S-units for S = {primes above 2}, not units:
 // 2 is inert in F, so S has one finite place and L'_S(0, 1) != 0
-// (Theorem 3.7 of Zhang's paper). E.g. for K = F(i), E has char poly
+// (Theorem 3.9 of Zhang, arXiv:2611.33349). E.g. for K = F(i), E has char poly
 // x^2 - 43232x + 256, and (E) is a power of the prime above 2.
 for K in [RelativeField(F, CyclotomicField(12)), ext<F | x^2 + 1>, ext<F | x^2 - 2>] do
   testStarkUnitAlgebraic(K);

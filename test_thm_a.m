@@ -1,12 +1,12 @@
-// Theorem A in Dasgupta's example (Zhang, Section 5.3), for
+// Theorem A in Dasgupta's example (Zhang, arXiv:2611.33349, Appendix 1), for
 // S = the places of k above 2, 3, 7 and infinity.
 //
 // thm_a.m builds the Stark unit eps for (K/k, S, w) from eps_F as in the
-// proof of Theorem 3.4. Dasgupta's unit eps_w is the Stark unit for the
-// smaller set S_0 = {infinity_R, infinity_C, p1} (Theorem 5.12), and removing
+// proof of Proposition 3.4. Dasgupta's unit eps_w is the Stark unit for the
+// smaller set S_0 = {infinity_R, infinity_C, p1} (Theorem 1.2 of Appendix 1), and removing
 // the Euler factors at the primes p in S - S_0, all unramified in K/k, gives
 //     eps = zeta * eps_w^A,   A = prod_{p in S - S_0} (1 - [p, K/k]^-1),
-// for some root of unity zeta, as in the proof of Corollary 3.9. We check
+// for some root of unity zeta, as in the proof of Theorem A. We check
 // this identity exactly, for exactly one root eps_w of Dasgupta's f.
 
 import "thm_a.m" : ThmAUnit, FrobeniusAt, GroupRingApply, GroupRingMult;

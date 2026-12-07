@@ -1,19 +1,19 @@
-// Dasgupta's example (Zhang, "The Stark conjectures for cyclotomic extensions
-// of complex cubic fields", Section 5.3).
+// Dasgupta's example (Zhang, "Stark units and cyclotomic Iwasawa theory over
+// complex cubic fields", arXiv:2611.33349, Appendix 1).
 //
 // k = Q(beta), beta^3 - beta^2 + 5 beta + 1 = 0, a complex cubic field with
 // quadratic resolvent F = Q(sqrt(-3)), and K = k(zeta3, zeta7 + zeta7^-1),
 // cyclic of degree 6 over k and abelian of degree 9 over F.
 //
-// We compute the elliptic Stark unit eps_F for (K/F, S_F) of Theorem 3.7
+// We compute the elliptic Stark unit eps_F for (K/F, S_F) of Theorem 3.9
 // exactly in K (S_F = places above 2 and 7, which is the conductor of K/F),
 // form
 //     u18 = eps_F^((7 + 5 gamma^-1 + gamma^-2)(1 - c)),
 //     gamma = [(2, beta - 1), K/k],  c = gamma^3,
-// as in Proposition 5.11, and check the identity u18 = eps_w^18 of
-// Theorem 5.12 exactly, where eps_w runs over the roots of Dasgupta's
-// polynomial f (Equation 5.3). This replaces the height bound used in the
-// proof of Theorem 5.12 by an exact computation in K.
+// as in Proposition 1.1, and check the identity u18 = eps_w^18 of
+// Theorem 1.2 exactly, where eps_w runs over the roots of Dasgupta's
+// polynomial f. This replaces the Mahler measure bound used in the proof
+// of Theorem 1.2 by an exact computation in K.
 //
 // Of the 9 conjugates of eps_F over F, 6 give u18 = eps_w^18 for some root
 // eps_w of f, and these 6 match the 6 roots of f one-to-one. The other 3
@@ -92,4 +92,4 @@ print "the other 3 conjugates, above the real place of k, give u18 = 1 exactly";
 printf "conjugates of eps_F over F with u18 = eps_w^18: %o of 9\n", #matched;
 assert #matched eq 6;
 assert Set(matched) eq {1..6};
-print "Theorem 5.12 verified: u18 = eps_w^18 exactly, for every root eps_w of f";
+print "Theorem 1.2 of Appendix 1 verified: u18 = eps_w^18 exactly, for every root eps_w of f";

@@ -2,8 +2,9 @@
 
 Magma code for Stark's elliptic units over imaginary quadratic fields
 (H. M. Stark, *L-functions at s = 1. IV*, Adv. Math. 35 (1980)), and for the
-computations in R. Zhang, *The Stark conjectures for cyclotomic extensions of
-complex cubic fields*, Section 5.3 (Dasgupta's example).
+computations in R. Zhang, *Stark units and cyclotomic Iwasawa theory over
+complex cubic fields*, arXiv:2611.33349. All theorem numbers below refer to
+that version.
 
 ## Files
 
@@ -12,11 +13,16 @@ complex cubic fields*, Section 5.3 (Dasgupta's example).
   characteristic polynomial over F (`StarkCharPoly`), the Stark unit in K
   (`StarkUnitInK`), and the export for the certificate
   (`WriteStarkCertificateData`).
-- `thm_a.m`: the Stark unit of Zhang's Theorem A (Corollary 3.9) for a
-  cyclotomic extension K/k of a complex cubic field, built from the
-  elliptic unit over the quadratic resolvent F: Theorem 3.4 and Lemma 3.8
-  when F is in K (`ThmAUnit`), and the descent of Lemma 3.5 when it is not
-  (`ThmAUnitDescent`).
+- `thm_a.m`: the Stark unit of Zhang's Theorem A for a cyclotomic
+  extension K/k of a complex cubic field, built from the elliptic unit over
+  the quadratic resolvent F: Proposition 3.4 and Lemma 3.10 when F is in K
+  (`ThmAUnit`), and the descent of Lemma 3.5 when it is not
+  (`ThmAUnitDescent`). Also the rank-2 units u_R, u_C of Theorem B
+  (Proposition 4.14) when F is in K (`ThmBUnits`).
+- `check_hecke.m`: checks a Theorem A unit against Magma's Hecke L-series,
+  L'_S(0, chi) for every character of Gal(K/k) (`HeckeCheck`), and the
+  Theorem B units against L''_S(0, chi) for every character of
+  Gal(K^+/k) (`HeckeCheckRankTwo`).
 - `certify_stark.py`: proves with ball arithmetic (Arb, through
   python-flint) that the recognised characteristic polynomial is exact.
 - `certify_dasgupta.m`: writes `certificates/dasgupta.json` for Dasgupta's
@@ -25,15 +31,25 @@ complex cubic fields*, Section 5.3 (Dasgupta's example).
   L'(0, chi) and Frobenius reciprocity. Needs
   [CHIMP](https://github.com/edgarcosta/CHIMP) next to this repository
   (`../CHIMP`).
-- `test_dasgupta.m`: Zhang's Theorem 5.12, checked exactly in K.
-- `test_bcg.m`: Zhang's Proposition 5.10 in Dasgupta's example, against the
+- `test_dasgupta.m`: Theorem 1.2 of Appendix 1 (Dasgupta's example),
+  checked exactly in K.
+- `test_bcg.m`: Proposition 5.7 in Dasgupta's example, against the
   elliptic gamma values of Bergeron-Charollois-Garcia (arXiv:2311.04110,
   Section 2.4).
 - `test_thm_a.m`: the Theorem A unit in Dasgupta's example agrees with
   Dasgupta's unit up to Euler factors.
-- `test_thm_a_descent.m`, `test_lemma_3_8.m`: Theorem A units after the
-  descent, and for K/Q ramified at one prime (Lemma 3.8), checked against
+- `test_thm_a_descent.m`, `test_lemma_3_10.m`: Theorem A units after the
+  descent, and for K/Q ramified at one prime (Lemma 3.10), checked against
   Magma's Hecke L-series for every character of Gal(K/k).
+- `test_thm_b.m`: the Theorem B units, checked against L''_S(0, chi), in
+  Dasgupta's example and for K = kF (where L^+ = Q and uR = 1).
+- `table_hilbert_cyclotomic.m`: the Theorem A and Theorem B units for the
+  28 complex cubic fields k of class number 3 with |d_k| <= 4300 whose
+  Hilbert class field is cyclotomic over k, with K = H_k F of degree 18,
+  each checked against the Hecke L-series. The output is in
+  `table_hilbert_cyclotomic.txt`. For 12 of the fields a finite place of S
+  splits completely in K/k, so every L'_S(0, chi) vanishes and eps = 1
+  (Remark 3.12).
 - `old_code.m`: earlier code, kept for reference.
 
 ## Running
@@ -44,7 +60,9 @@ magma -b test_dasgupta.m < /dev/null   # about 6 s
 magma -b test_bcg.m < /dev/null        # about 1 s
 magma -b test_thm_a.m < /dev/null         # about 30 s
 magma -b test_thm_a_descent.m < /dev/null  # about 25 s
-magma -b test_lemma_3_8.m < /dev/null      # about 8 min
+magma -b test_lemma_3_10.m < /dev/null     # about 6 min
+magma -b test_thm_b.m < /dev/null          # about 11 s
+magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null

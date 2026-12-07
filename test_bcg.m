@@ -1,6 +1,6 @@
 // The Bergeron-Charollois-Garcia conjecture in Dasgupta's example
-// (Zhang, Section 5.3 and Proposition 5.10; BCG = arXiv:2311.04110,
-// Section 2.4).
+// (Zhang, arXiv:2611.33349, Appendix 1 and Proposition 5.7;
+// BCG = arXiv:2311.04110, Section 2.4).
 //
 // k = Q(beta), beta^3 - beta^2 + 5 beta + 1 = 0, H = K = k(p1) with
 // p1 = (3, beta + 1), a = the prime of norm N = 5, b = (2, beta - 1).
@@ -8,17 +8,17 @@
 // and find that they are roots of the sextic fB below.
 //
 // We check exactly in K that for every root eps_w of Dasgupta's polynomial
-// fD (a Stark unit for (K/k, S, w) by test_dasgupta.m and Theorem 5.12)
-// and v with v^6 = eps_w^(N - sigma_a) (Proposition 5.8), there is exactly
+// fD (a Stark unit for (K/k, S, w) by test_dasgupta.m and Theorem 1.2 of Appendix 1)
+// and v with v^6 = eps_w^(N - sigma_a) (Proposition 5.5), there is exactly
 // one xi in mu_6 with xi * v a root of fB, and that its sigma_b-orbit is all
 // roots of fB. We then check, using the values of Gamma_{a,h}(p1 b^-j)^-1
 // for j = 0, 1, 2 that BCG print to 10 digits, that
 //     Gamma_{a,h}(p1 b^-j) = iota(sigma_b^j(xi v)),
-// in the order required by Conjecture 5.7(iii), for every embedding iota
+// in the order required by Conjecture 5.2(iii), for every embedding iota
 // with Im(iota(beta)) > 0. (j = 3, 4, 5 follow from BCG's observation
 // Gamma(p1 b^-(j+3)) = Gamma(p1 b^-j)^-1, since sigma_b^3 = c.)
 //
-// So Proposition 5.10's condition (a single xi) holds in this example,
+// So Proposition 5.7's condition (a single xi) holds in this example,
 // up to BCG's numerical identification of the Gamma values with the roots
 // of fB, which is not a proof.
 

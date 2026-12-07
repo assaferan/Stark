@@ -1,4 +1,4 @@
-// Theorem A (Corollary 3.9) for quadratic cyclotomic extensions K = k(sqrt m)
+// Theorem A (Zhang, arXiv:2611.33349) for quadratic cyclotomic extensions K = k(sqrt m)
 // of complex cubic fields k that do not contain the quadratic resolvent F,
 // so that ThmAUnitDescent needs the descent of Lemma 3.5.
 //
