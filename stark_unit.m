@@ -76,13 +76,27 @@ function StarkERCFData(fraka, frakf, emb_CC)
   assert IsCoprime(frakb,frakf);
   is_principal, alpha := IsPrincipal(fraka*frakb);
   assert is_principal;
-  mu, nu := Explode(Basis(frakb*frakf));
-  theta := (F!mu)/(F!nu);
+  mu, nu := Explode([F!x : x in Basis(frakb*frakf)]);
+  // Gauss-reduce the basis, exactly in F, so that theta = mu/nu lies in the
+  // fundamental domain (|Re theta| <= 1/2, |theta| >= 1). E(c) does not
+  // depend on the basis (the Klein forms change by roots of unity under
+  // SL_2(Z), which the power 12 f kills), but Magma's basis can give
+  // Im(theta) ~ 10^-5, where the theta series is useless and the values are
+  // huge (d_k = -1960, F = Q(sqrt -10), conductor of norm 49).
+  if Norm(mu) lt Norm(nu) then mu, nu := nu, mu; end if;
+  repeat
+    q := Round(Trace(mu/nu)/2);
+    mu := mu - q*nu;
+    done := Norm(mu) ge Norm(nu);
+    if not done then mu, nu := nu, mu; end if;
+  until done;
+  theta := mu/nu;
   // Im(theta) is bounded away from 0 (theta is not real), so the sign
   // test is reliable at any working precision.
+  // (negating nu keeps theta in the fundamental domain)
   if Im(emb_CC(theta)) lt 0 then
-    mu, nu := nu, mu;
-    theta := theta^(-1);
+    nu := -nu;
+    theta := -theta;
   end if;
   mat_bf := Matrix(Rationals(), [Eltseq(bb) : bb in [mu,nu]]);
   sol := Solution(mat_bf, Vector(Rationals(),Eltseq(alpha)));
@@ -162,6 +176,10 @@ function RecogniseInImagQuad(z, F, g : denom_bd := 10^6)
   CC := Parent(z);
   b := Im(z)/Im(g);
   a := Re(z) - b*Re(g);
+  // a value too large for the working precision is not recognised
+  if Max(Abs(a), Abs(b)) gt 10^(Precision(CC) - 10) then
+    return F!0, Abs(z) + 1;
+  end if;
   ra := BestApproximation(Re(a), denom_bd);
   rb := BestApproximation(Re(b), denom_bd);
   x := ra + rb*F.1;
@@ -174,27 +192,45 @@ end function;
 // prod max(1,|E(c)|)) are resolved. Errors if recognition fails.
 function StarkCharPoly(K : prec := 50)
   F := BaseField(K);
-  s := AllStarks(K : prec := prec);
-  CC := Parent(s[1]);
-  // digits needed to see every coefficient to the units place, plus margin
-  size := &+[Max(0, Log(10, Abs(z))) : z in s];
-  prec := Ceiling(size) + prec + 30;
-  s, emb_CC := AllStarks(K : prec := prec);
-  CC := Parent(s[1]);
-  g := emb_CC(K!F.1);
-  CCX<X> := PolynomialRing(CC);
-  P := &*[X - z : z in s];
-  coeffs := [];
-  for c in Coefficients(P) do
-    x, err := RecogniseInImagQuad(c, F, g);
-    // the denominators allowed are <= 10^6, so a spurious match would leave an
-    // error of about 10^-12; the coefficients have absolute accuracy roughly
-    // 10^(size - prec), so we cannot ask for much more than 10^-30.
-    error if err gt 10^(-30), "could not recognise a coefficient over F", err;
-    Append(~coeffs, x);
+  // Digits needed to see every coefficient to the units place, plus a
+  // margin. The size is estimated from the E(c) themselves, which at low
+  // precision can be wrong by hundreds of digits (each E(c) is a product of
+  // Siegel values raised to the power 12 f), so it is re-estimated at the
+  // precision it implies until it is stable. Cancellation between large and
+  // small E(c) can also cost more than the margin (67 digits for
+  // d_k = -2888, F = Q(sqrt -2), conductor of norm 361), so when the
+  // coefficients are not recognised the margin is doubled.
+  margin := prec + 30;
+  cur := prec;
+  for attempt in [1..10] do
+    s, emb_CC := AllStarks(K : prec := cur);
+    size := &+[Max(0, Log(10, Abs(z))) : z in s];
+    need := Ceiling(size) + margin;
+    if need gt cur then
+      cur := need;
+      continue;
+    end if;
+    CC := Parent(s[1]);
+    g := emb_CC(K!F.1);
+    CCX<X> := PolynomialRing(CC);
+    P := &*[X - z : z in s];
+    coeffs := [];
+    worst := 0;
+    for c in Coefficients(P) do
+      x, err := RecogniseInImagQuad(c, F, g);
+      worst := Max(worst, err);
+      Append(~coeffs, x);
+    end for;
+    // the denominators allowed are <= 10^6, so a spurious match would leave
+    // an error of about 10^-12; we ask for 10^-30
+    if worst lt 10^(-30) then
+      // emb_CC is the embedding the values were computed with
+      return PolynomialRing(F)!coeffs, emb_CC;
+    end if;
+    margin *:= 2;
+    cur := Ceiling(size) + margin;
   end for;
-  // emb_CC is the embedding the values were computed with
-  return PolynomialRing(F)!coeffs, emb_CC;
+  error "could not recognise the coefficients over F";
 end function;
 
 // Whether x is an m-th power in K, and an m-th root, found one prime
