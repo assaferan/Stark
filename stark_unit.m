@@ -197,6 +197,24 @@ function StarkCharPoly(K : prec := 50)
   return PolynomialRing(F)!coeffs, emb_CC;
 end function;
 
+// Whether x is an m-th power in K, and an m-th root, found one prime
+// factor l of m at a time (IsPower(x, m) directly is far slower for large m:
+// 50 minutes against a second for m = 186 in degree 18). zeta generates the
+// W roots of unity in K; every l-th root is tried, since only some of them
+// may be further powers.
+function IsPowerByPrimes(x, m, zeta, W)
+  if m eq 1 then return true, x; end if;
+  l := Min(PrimeDivisors(m));
+  ok, y := IsPower(x, l);
+  if not ok then return false, x; end if;
+  zs := W mod l eq 0 select [zeta^(j*(W div l)) : j in [0..l-1]] else [Parent(x)!1];
+  for z in zs do
+    ok, r := IsPowerByPrimes(y*z, m div l, zeta, W);
+    if ok then return true, r; end if;
+  end for;
+  return false, x;
+end function;
+
 // Returns eps in K and the exponent m such that zeta * E = eps^m for
 // a root of unity zeta in K, where E is a root of StarkCharPoly(K) and
 // m = 12 f w_f / W_K is the normalisation in testStarkUnit, so that
@@ -231,7 +249,7 @@ function StarkUnitInK(K : prec := 50)
     "no root of the characteristic polynomial matches E(trivial class)";
   zeta := K!mmu(mu.1);
   for k in [0..WK-1] do
-    ok, eps := IsPower(zeta^k*E, m);
+    ok, eps := IsPowerByPrimes(zeta^k*E, m, zeta, WK);
     if ok then return eps, m, P, emb_CC; end if;
   end for;
   error "Stark element is not a root of unity times an m-th power in K", m;

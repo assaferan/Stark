@@ -4,11 +4,13 @@
 //
 // Input: an absolute field K, Galois over Q, a complex cubic field
 // k = Q(beta) inside K with K/k cyclotomic (K = kL, L = K cap Q^ab), and a
-// set SigmaQ of rational primes containing every prime ramified in K/Q and
-// at least two primes. S, S_F and S_Q are the places of k, F and Q above
-// SigmaQ and infinity, F the quadratic resolvent of k.
+// nonempty set SigmaQ of rational primes containing every prime ramified in
+// K/Q. S, S_F and S_Q are the places of k, F and Q above SigmaQ and
+// infinity, F the quadratic resolvent of k.
 //
-// ThmAUnit handles the case F in K, which is Theorem 3.4 with k_0 = Q.
+// ThmAUnit handles the case F in K: Theorem 3.4 with k_0 = Q when SigmaQ
+// has at least two primes, and Lemma 3.8 when SigmaQ = {p} (then K/Q is
+// ramified only at p, and eps_F is an S_F-unit but not a unit).
 // ThmAUnitDescent below handles F not in K by the descent of Lemma 3.5.
 //
 // Notation: for x in K and a = sum n_g g in Z[Gal(K/k)], x^a is
@@ -42,8 +44,10 @@ end function;
 // Frobenius at P when P is unramified and q is the norm of the prime below P
 // in the fixed field of gs.
 function FrobeniusAt(gs, act, OK, P, q)
+  // compare in the residue field, so that t^q is never formed in O_K
   K := NumberField(OK);
-  fr := [g : g in gs | &and[OK!act(g, K!t) - (OK!t)^q in P : t in Basis(OK)]];
+  kP, red := ResidueClassField(P);
+  fr := [g : g in gs | &and[red(OK!act(g, K!t)) eq red(OK!t)^q : t in Basis(OK)]];
   assert #fr eq 1;
   return fr[1];
 end function;
@@ -62,7 +66,7 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   assert dk lt 0;
   ram := PrimeDivisors(Integers()!Discriminant(OK));
   error if not Set(ram) subset Set(SigmaQ), "SigmaQ must contain the primes ramified in K/Q", ram;
-  error if #SigmaQ lt 2, "Theorem 3.4 needs at least two finite primes; Lemma 3.8 is not implemented";
+  error if #SigmaQ eq 0, "SigmaQ must contain a prime";
 
   // the quadratic resolvent F = Q(sqrt(disc k)), which must lie in K
   F := QuadraticField(dk);
@@ -76,10 +80,20 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   // eps_F for (K/F, S_F, w): StarkUnitInK gives it for the primes dividing
   // the conductor; the other places of S_F add the factors 1 - Frob_q^-1
   // (as in the proof of Corollary 3.9)
-  epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
-  epsF := K!epsF;
   frakf := Conductor(AbelianExtension(Krel));
   OF := Integers(F);
+  if #SigmaQ eq 1 then
+    // Lemma 3.8: p ramifies in F, and S_F = {q, infinity} for the prime q
+    // of F above p. StarkUnitInK takes S_F to be the primes dividing the
+    // conductor, so q must divide it (it does unless K/F is unramified,
+    // i.e. L = F).
+    q := Factorization(SigmaQ[1]*OF);
+    assert #q eq 1 and q[1][2] eq 2;
+    error if Valuation(frakf, q[1][1]) eq 0,
+      "Lemma 3.8 with K/F unramified (L = F) is not implemented";
+  end if;
+  epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
+  epsF := K!epsF;
   for p in SigmaQ do
     for q in Factorization(p*OF) do
       if Valuation(frakf, q[1]) gt 0 then continue; end if;
@@ -146,6 +160,16 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   GkF := [g : g in Gk | act(g, rF) eq rF];
   a := [t : t in eTheta | t[1] in GkF];
   assert Set(GroupRingMult(a, [<Id(G), 1>, <c, -1>])) eq Set(eTheta);
+
+  // Lemma 3.8: eps_F has equal valuations at the primes of K above q (Tate's
+  // normalisation), so eps_F^(1 - tau) and c(eps_F)/tau(eps_F) are units
+  if #SigmaQ eq 1 then
+    QK := Factorization(ideal<OK | [OK!(K!(Krel!(F!x))) : x in Generators(q[1][1])]>);
+    error if #{Valuation(epsF*OK, P[1]) : P in QK} ne 1,
+      "eps_F has unequal valuations above q";
+    x := act(c, epsF) / act(tau, epsF);
+    assert IsIntegral(x) and IsIntegral(1/x);
+  end if;
 
   // Theorem 3.4: beta^e = eps_F^(1 - tau), c(beta) = beta^-1, eps = beta^a
   u := GroupRingApply(act, epsF, eTheta);
