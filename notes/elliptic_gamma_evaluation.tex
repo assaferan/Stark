@@ -1,0 +1,259 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,booktabs}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\C}{\mathbf{C}}
+\newcommand{\fa}{\mathfrak{a}}
+\newcommand{\fb}{\mathfrak{b}}
+\newcommand{\ff}{\mathfrak{f}}
+\newcommand{\sL}{\mathcal{L}}
+\newcommand{\Nm}{\mathrm{N}}
+\newcommand{\Img}{\operatorname{Im}}
+\newcommand{\Rea}{\operatorname{Re}}
+
+\title{Evaluating elliptic gamma values of complex cubic fields}
+\date{Working notes, 7 December 2026}
+
+\begin{document}
+\maketitle
+
+These notes record how \texttt{elliptic\_gamma.m} evaluates the values
+$\Gamma_{\fa,h}(\ff\fb^{-1})$ of Bergeron--Charollois--Garc\'ia
+\cite{BCG} in the normalisation of Zhang \cite[Definition~5.1]{Zhang},
+what limits the evaluation, and the numerical evidence so far for the
+single-root-of-unity condition of \cite[Proposition~5.7]{Zhang}. The main
+point is Proposition~\ref{prop:small}: one of the elliptic gamma parameters
+has imaginary part at most $x_\R(\eta)^{1/2}/J$, where $\eta$ is the unit
+of Definition~5.1 and $J$ is an index that is large in practice. This is a
+property of $(k,\ff)$, not of the choices of $h$, $\alpha$, $\beta$ or the
+representatives, so fields with a large unit $\eta$ need a reduction of the
+parameters under $\mathrm{SL}_3(\Z)$ (Section~\ref{sec:fv}).
+
+\section{Setting}
+
+Let $k$ be a complex cubic field with real embedding $x_\R$ and complex
+embedding $x$, let $\sL=\ff\fb^{-1}$, let $\fa$ have odd prime norm
+$N=\Nm\fa$ coprime to $6\Nm\ff$, and let $\eta$ generate the units
+$u\equiv 1 \bmod \ff$ with $x_\R(u)>0$, normalised by $0<x_\R(\eta)<1$.
+For an admissible $\lambda$, the forms $a,b\colon\sL\to\Z$ vanish on
+$\lambda$ and $\eta^{-1}\lambda$, with $b(t)=a(\eta^{-1}t)$, and $\gamma$
+generates $\sL\cap\Q\lambda$. With $\alpha\in\ker b$, $\beta\in\ker a$ as
+in \cite[Definition~5.1]{Zhang},
+\[
+  \tau_1=-\frac{x(\alpha)}{x(\gamma)},\qquad
+  \tau_2=\frac{x(\beta)}{x(\gamma)},\qquad
+  \Gamma_{\fa,h}(\sL)=\prod_{\delta\in\mathcal D}
+  \frac{\Gamma(z_\delta,\tau_1,\tau_2)^{N}}
+       {\Gamma(Nz_\delta,N\tau_1,N\tau_2)},
+\]
+where $\#\mathcal D=[\sL:\Z\alpha+\Z\beta+\Z\gamma]$.
+
+\section{Evaluating $\Gamma(z,\tau_1,\tau_2)$}
+
+Write $e(w)=\exp(2\pi i w)$, $p_j=e(\tau_j)$ and $X=e(z)$. For
+$0<\Img z<\Img(\tau_1+\tau_2)$, Felder and Varchenko \cite{FV} give
+\[
+  \log\Gamma(z,\tau_1,\tau_2)=\sum_{m\ge1}
+  \frac{X^m-(p_1p_2/X)^m}{m(1-p_1^m)(1-p_2^m)},
+\]
+which converges like $\max(|X|,|p_1p_2/X|)^m$. With
+$\Img\tau_1\ge\Img\tau_2$, we move $\Img z$ to within $\Img\tau_2/2$ of
+$\Img(\tau_1+\tau_2)/2$ using $\Gamma(z+1)=\Gamma(z)$ and
+\[
+  \Gamma(z+\tau_2,\tau_1,\tau_2)=\theta_0(z,\tau_1)\,\Gamma(z,\tau_1,\tau_2),
+  \qquad
+  \theta_0(z,\tau)=\prod_{l\ge0}(1-e((l+1)\tau-z))(1-e(l\tau+z)).
+\]
+Each shift costs about $1/\Img\tau_1$ factors and the number of shifts is
+about $\Img\tau_1/\Img\tau_2$, so a factor costs about $1/\Img\tau_2$.
+Shifting by $\tau_1$ instead would need $\theta_0(\cdot,\tau_2)$, which has
+about $1/\Img\tau_2$ factors \emph{per shift}; this was the first
+bottleneck we hit.
+
+Checks: the code reproduces the three values printed in
+\cite[Section~2.4]{BCG} for Dasgupta's example to all ten printed digits,
+and two different admissible $h$ give values agreeing to $10^{-33}$
+(consistent with \cite[Proposition~5.4]{Zhang}).
+
+\section{Splitting the cone}
+
+\begin{lemma}
+\label{lem:split}
+Let $a,b$ be linearly independent forms vanishing on $\gamma$ and let
+$c=sa+tb$ with $s,t>0$. Then $C^{+-}(a,b)=C^{+-}(a,c)\sqcup C^{+-}(c,b)$
+and $C^{-+}(a,b)=C^{-+}(a,c)\sqcup C^{-+}(c,b)$, so
+$\Gamma_{a,b}=\Gamma_{a,c}\Gamma_{c,b}$ in the notation of
+\cite[(2.4)]{BCG}, wherever the three are defined.
+\end{lemma}
+
+\begin{proof}
+If $\delta(a)>0$ and $\delta(c)\le0$ then $t\,\delta(b)=\delta(c)-s\,\delta(a)<0$;
+if $\delta(c)>0$ and $\delta(b)\le0$ then $s\,\delta(a)>0$. Hence the two
+right-hand cones lie in $C^{+-}(a,b)$; they are disjoint (the sign of
+$\delta(c)$) and cover it. The same argument applies to $C^{-+}$. All three
+pairs define the same line $\Q\gamma$, and $\det(c,c',\cdot)$ is a positive
+multiple of $\det(a,b,\cdot)$ for $c,c'$ in the cone, so the same $\gamma$
+appears in each product.
+\end{proof}
+
+The forms vanishing on $\gamma$ form a rank-$2$ lattice $M$, dual to
+$\sL/\Z\gamma$. Splitting the cone $(a,b)$ of $M$ into cones
+$(c_i,c_{i+1})$ spanned by bases of $M$ (the Hirzebruch--Jung chain) gives
+pieces with a single factor each: if $(c,c')$ is a basis of $M$, then
+$\alpha,\beta$ can be taken dual to it and $[\sL:\Z\alpha+\Z\beta+\Z\gamma]=1$.
+The same pieces serve for $\fa^{-1}\sL=\sL+\Z\gamma/N$. The split values agree
+with the unsplit ones to $10^{-38}$. In the examples so far the cones are
+wide, the chains are about as long as $\#\mathcal D$, and the splitting does
+not reduce the work. Its value is that each piece has explicit parameters,
+which makes Proposition~\ref{prop:small} below possible.
+
+\section{The small parameter}
+
+Let $P_a=\ker a\cap\sL$ and $P_b=\ker b\cap\sL$. Both contain $\gamma$,
+and $\eta^{-1}\gamma\in P_a$, $\eta\gamma\in P_b$. Put
+\[
+  J_a=[P_a:\Z\gamma+\Z\eta^{-1}\gamma],\qquad
+  J_b=[P_b:\Z\gamma+\Z\eta\gamma].
+\]
+
+\begin{proposition}
+\label{prop:small}
+In the piece $(a,c_1)$ of a unimodular splitting,
+$\Img\tau_2=|\Img x(\eta)^{-1}|/J_a\le x_\R(\eta)^{1/2}/J_a$. In the piece
+$(c_{n-1},b)$, $\Img\tau_1=|\Img x(\eta)|/J_b$. In particular one factor of
+every unimodular splitting has a parameter with imaginary part at most
+$x_\R(\eta)^{1/2}/J_a$.
+\end{proposition}
+
+\begin{proof}
+In a unimodular piece $(a,c_1)$, $(\beta,\gamma)$ is a basis of $P_a$,
+so $\eta^{-1}\gamma=J_a\beta+n\gamma$ for some $n\in\Z$, up to the sign
+of $\beta$. Applying $x$ and dividing by $x(\gamma)$ gives
+$x(\eta)^{-1}=\pm J_a\tau_2+n$. Since
+$\Nm\eta=x_\R(\eta)|x(\eta)|^2=1$, $|x(\eta)^{-1}|=x_\R(\eta)^{1/2}$.
+The piece at $b$ is the same with $\eta\gamma\in P_b$.
+\end{proof}
+
+\begin{remark}
+In the unsplit product, $\beta$ may be a multiple of a basis vector modulo
+$\gamma$, which makes $\Img\tau_2$ larger by that multiple at the cost of
+proportionally more factors; the product of cost and count does not
+improve. In every example we tried, $J_a$ and $J_b$ do not become small as
+$\lambda$ varies over the admissible elements: over $2197$ admissible
+$\lambda$ the minimum of $J_aJ_b$ was attained by the median $\lambda$,
+and the minima $J_a=J_b$ over $\lambda$ were $15,30,70,78,105,154,1890$ in
+the seven fields we tried (Dasgupta's and those of Table~\ref{tab:eta}
+and Section~6). We have not found a closed formula for
+$\min J_a$; it appears to be divisible by $N$.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lllrrr}
+\toprule
+$d_k$ & $k$ & $\ff$ above & $|\log x_\R(\eta)|$ & $\min J_a$ & $\min\Img\tau$ observed \\
+\midrule
+$-216$ & $x^3+3x+2$ & $2,3$ & $3.02$ & $78$ & $2.7\cdot10^{-3}$ \\
+$-135$ & $x^3+3x+1$ & $3,5$ & $4.53$ & $105$ & $2.5\cdot10^{-3}$ \\
+$-44$ & $x^3+2x^2+2x+2$ & $2,11$ & $6.09$ & $154$ & $2.4\cdot10^{-5}$ \\
+$-588$ & $x^3+2x^2+6x+6$ & $2,3,7$ & $9.92$ & $1890$ & $3.4\cdot10^{-7}$ \\
+$-243$ & $x^3+3x^2+3x+4$ & $3,5$ & $60.6$ & -- & $2\cdot10^{-21}$ \\
+\bottomrule
+\end{tabular}
+\caption{Size of the unit $\eta$ and the smallest parameter. The cost of a
+factor is about $1/\Img\tau$; the last row is beyond $40$-digit
+arithmetic.}
+\label{tab:eta}
+\end{table}
+
+\section{Reduction under $\mathrm{SL}_3(\Z)$}
+\label{sec:fv}
+
+Felder and Varchenko \cite[Theorem~4.1]{FV} prove
+\[
+  \Gamma\!\left(\tfrac{z}{\tau},\tfrac{\sigma}{\tau},-\tfrac1\tau\right)
+  =e^{\pi i Q(z;\tau,\sigma)}\,
+   \Gamma\!\left(\tfrac{z-\tau}{\sigma},-\tfrac{\tau}{\sigma},-\tfrac1\sigma\right)
+   \Gamma(z,\tau,\sigma),
+\]
+\[
+  Q=\frac{z^3}{3\tau\sigma}-\frac{\tau+\sigma-1}{2\tau\sigma}z^2
+   +\frac{\tau^2+\sigma^2+3\tau\sigma-3\tau-3\sigma+1}{6\tau\sigma}z
+   +\frac{(\tau+\sigma-1)(\tau^{-1}+\sigma^{-1}-1)}{12},
+\]
+with $\Gamma(z,\tau,\sigma)=\Gamma(z-\tau,-\tau,\sigma)^{-1}$ for
+$\Img\tau<0$. We checked this identity numerically to $10^{-30}$ at random
+points. Taking $\tau$ to be the parameter with small imaginary part,
+reduced so that $|\Rea\tau|\le\frac12$, the new parameter $-1/\tau$ has
+imaginary part $\Img\tau/|\tau|^2$: this is one step of the reduction of
+$\tau$ to the fundamental domain of $\mathrm{SL}_2(\Z)$, and it costs one
+extra, better-conditioned, $\Gamma$ value.
+
+The code applies the step only when both resulting values are better
+conditioned than the original. That works when $\tau_1/\tau_2$ is far from
+real: for $(\tau_1,\tau_2)=(0.587+0.075i,\ 2.609+0.0032i)$ two steps raise
+the small imaginary part to $0.10$, and the result agrees with direct
+evaluation to $10^{-28}$. It fails when $\tau_1/\tau_2$ is nearly real,
+because then $\tau_1/\tau_2$ becomes the new small parameter and the next
+step undoes the first; this happens for $(0.086+0.028i,\ 0.0066+0.0025i)$
+from $d_k=-135$.
+
+What is needed is a genuinely three-dimensional reduction: a choice of
+basis of $\sL$, adapted to the point $\langle x\rangle$ of
+$\mathbf{P}^2(\C)\setminus\mathbf{P}^2(\R)$ \cite[(2.12)]{BCG}, together
+with the cocycle relations of Felder--Henriques--Rossi--Zhu \cite{FHRZ}
+to rewrite $\Gamma_{a,b}$ as a product of values whose parameters all have
+imaginary parts bounded below, much as reduction to the fundamental domain
+makes theta functions cheap to evaluate. Proposition~\ref{prop:small}
+shows that splitting in the plane of $a$ and $b$ cannot do this: the
+reduction must use forms that do not vanish on $\gamma$. We expect the
+number of resulting factors to grow like $\log(1/\Img\tau_2)$, which would
+make the fields of Table~\ref{tab:eta} feasible.
+
+\section{Evidence for Proposition 5.7}
+
+For each modulus below, $K=k(\ff)$ is cyclotomic, $S_\ff$ contains all places
+above at least two rational primes, $\epsilon$ is the Theorem~A unit for
+$(K/k,S_\ff)$, $u$ is a $W_K$-th root of $\epsilon^{N-\sigma_\fa}$, and
+$\fb$ runs over one ideal in each class of $\mathrm{Cl}_k^+(\ff)$. In every
+case the ratios $\Gamma_\fa(\ff\fb^{-1})/\iota(u^{\sigma_\fb})$ equal
+$\iota(\xi^{\sigma_\fb})$ for a single $\xi\in\mu(K)$, to the error shown.
+This is numerical evidence, not a proof.
+
+\begin{center}
+\begin{tabular}{llllll}
+\toprule
+$d_k$ & $\ff$ & $[K:k]$ & $N$ & $\xi$ & max error \\
+\midrule
+$-216$ & $\mathfrak p_2\mathfrak p_2'\mathfrak p_3$ & $2$ & $13$ & $\zeta_6^2$ & $7.0\cdot10^{-36}$\\
+$-108$ & $\mathfrak p_2\mathfrak p_3$ & $2$ & $5$ & $\zeta_6^3$ & $7.1\cdot10^{-38}$\\
+$-108$ & $\mathfrak p_2\mathfrak p_3^2$ & $2$ & $5$ & $\zeta_6^3$ & $7.9\cdot10^{-38}$\\
+$-108$ & $\mathfrak p_2^2\mathfrak p_3$ & $2$ & $5$ & $\zeta_6^3$ & $1.1\cdot10^{-36}$\\
+$-200$ & primes above $2,5$ & $4$ & $7$ & $\zeta_{10}^3$ & $5.3\cdot10^{-35}$\\
+$-324$ & $\mathfrak p_2\mathfrak p_2'\mathfrak p_3$ & $2$ & $7$ & $\zeta_6^2$ & $8.5\cdot10^{-35}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Our search found $75$ moduli satisfying the hypotheses above with
+$|d_k|\le1500$, $1<[K:k]\le12$, and $\ff$ the product of the primes above two
+or three rational primes, at most one of them squared. Only nine have
+$|\log x_\R(\eta)|\le5$, which is where the current code is practical.
+
+\begin{thebibliography}{9}
+\bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia,
+  \emph{Elliptic units for complex cubic fields}, arXiv:2311.04110.
+\bibitem{FHRZ} G.~Felder, A.~Henriques, C.~A.~Rossi, C.~Zhu,
+  \emph{A gerbe for the elliptic gamma function}, Duke Math.\ J.\ 141 (2008).
+\bibitem{FV} G.~Felder, A.~Varchenko,
+  \emph{The elliptic gamma function and $\mathrm{SL}(3,\Z)\ltimes\Z^3$},
+  Adv.\ Math.\ 156 (2000).
+\bibitem{Zhang} R.~Zhang, \emph{Stark units and cyclotomic Iwasawa theory
+  over complex cubic fields}, arXiv:2611.33349.
+\end{thebibliography}
+\end{document}
