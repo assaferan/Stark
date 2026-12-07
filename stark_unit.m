@@ -193,7 +193,8 @@ function StarkCharPoly(K : prec := 50)
     error if err gt 10^(-30), "could not recognise a coefficient over F", err;
     Append(~coeffs, x);
   end for;
-  return PolynomialRing(F)!coeffs;
+  // emb_CC is the embedding the values were computed with
+  return PolynomialRing(F)!coeffs, emb_CC;
 end function;
 
 // Returns eps in K and the exponent m such that zeta * E = eps^m for
@@ -202,9 +203,11 @@ end function;
 //   L'_S(0, chi) = -(1/W_K) sum_sigma chi(sigma) log|eps^sigma|_w.
 // Here S = primes dividing the conductor f, so eps is an S-unit, and a
 // global unit when S has at least two finite places.
+// The fourth return value is the embedding emb_CC of K, i.e. the place w
+// above, for which eps is the Stark unit.
 function StarkUnitInK(K : prec := 50)
   F := BaseField(K);
-  P := StarkCharPoly(K : prec := prec);
+  P, emb_CC := StarkCharPoly(K : prec := prec);
   AK := AbelianExtension(K);
   frakf := Conductor(AK);
   UF, mUF := UnitGroup(F);
@@ -215,13 +218,21 @@ function StarkUnitInK(K : prec := 50)
   m := 12*f*w_f / WK;
   error if not IsIntegral(m), "12 f w_f / W_K is not an integer", m;
   m := Integers()!m;
-  rts := Roots(P, K);
+  rts := [r[1] : r in Roots(P, K)];
   error if #rts eq 0, "the characteristic polynomial of E has no root in K", P;
-  E := rts[1][1];
+  // E is the root whose image under emb_CC is E(trivial class), so that eps
+  // is the Stark unit for the place of emb_CC (the roots are distinct
+  // conjugates, far apart compared to the precision)
+  frakf, _, J_idls := StarkCosetData(K);
+  E1 := StarkE(1*Integers(F), frakf, emb_CC, J_idls);
+  _, i1 := Min([Abs(emb_CC(r) - E1) : r in rts]);
+  E := rts[i1];
+  error if Abs(emb_CC(E) - E1) gt 10^-20*Max(1, Abs(E1)),
+    "no root of the characteristic polynomial matches E(trivial class)";
   zeta := K!mmu(mu.1);
   for k in [0..WK-1] do
     ok, eps := IsPower(zeta^k*E, m);
-    if ok then return eps, m, P; end if;
+    if ok then return eps, m, P, emb_CC; end if;
   end for;
   error "Stark element is not a root of unity times an m-th power in K", m;
 end function;

@@ -1,0 +1,161 @@
+// The Stark unit of Zhang's Theorem A ("The Stark conjectures for cyclotomic
+// extensions of complex cubic fields"), constructed as in the proof of
+// Theorem 3.4 from the elliptic Stark unit eps_F of Theorem 3.7.
+//
+// Input: an absolute field K, Galois over Q, a complex cubic field
+// k = Q(beta) inside K with K/k cyclotomic (K = kL, L = K cap Q^ab), and a
+// set SigmaQ of rational primes containing every prime ramified in K/Q and
+// at least two primes. S, S_F and S_Q are the places of k, F and Q above
+// SigmaQ and infinity, F the quadratic resolvent of k.
+//
+// Only the case F in K is implemented, which is Theorem 3.4 with k_0 = Q;
+// the descent of Lemma 3.5 (needed when F is not in K) is not.
+//
+// Notation: for x in K and a = sum n_g g in Z[Gal(K/k)], x^a is
+// prod g(x)^n_g; group ring elements are lists of <g, n_g>.
+
+import "stark_unit.m" : StarkUnitInK;
+
+function GroupRingApply(act, x, a)
+  // the empty product (a = 0) is 1
+  return &*([Parent(x)!1] cat [act(t[1], x)^(Integers()!t[2]) : t in a | t[2] ne 0]);
+end function;
+
+// the product of two group ring elements, with coefficients collected
+function GroupRingMult(a, b)
+  res := [];
+  for s in a do
+    for t in b do
+      g := s[1]*t[1];
+      i := Index([r[1] : r in res], g);
+      if i eq 0 then
+        Append(~res, <g, s[2]*t[2]>);
+      else
+        res[i][2] +:= s[2]*t[2];
+      end if;
+    end for;
+  end for;
+  return [r : r in res | r[2] ne 0];
+end function;
+
+// The element g of gs with g(t) = t^q mod P for every t in O_K, i.e. the
+// Frobenius at P when P is unramified and q is the norm of the prime below P
+// in the fixed field of gs.
+function FrobeniusAt(gs, act, OK, P, q)
+  K := NumberField(OK);
+  fr := [g : g in gs | &and[OK!act(g, K!t) - (OK!t)^q in P : t in Basis(OK)]];
+  assert #fr eq 1;
+  return fr[1];
+end function;
+
+// Returns eps, the Stark unit for (K/k, S, w), and a record of the data:
+// iota (an embedding K -> CC defining w, above the complex place of k),
+// e = W_K, c, tau, the group ring element e Theta_Q(0) and eps_F.
+function ThmAUnit(K, beta, SigmaQ : prec := 50)
+  OK := Integers(K);
+  G, _, mG := AutomorphismGroup(K);
+  act := func<g, x | mG(g)(x)>;
+  assert #G eq Degree(K);
+  fk := MinimalPolynomial(beta);
+  assert Degree(fk) eq 3;
+  dk := Discriminant(Integers(NumberField(fk)));
+  assert dk lt 0;
+  ram := PrimeDivisors(Integers()!Discriminant(OK));
+  error if not Set(ram) subset Set(SigmaQ), "SigmaQ must contain the primes ramified in K/Q", ram;
+  error if #SigmaQ lt 2, "Theorem 3.4 needs at least two finite primes; Lemma 3.8 is not implemented";
+
+  // the quadratic resolvent F = Q(sqrt(disc k)), which must lie in K
+  F := QuadraticField(dk);
+  error if not IsSubfield(F, K), "F is not in K: the descent of Lemma 3.5 is not implemented";
+  Krel := RelativeField(F, K);
+  rF := K!(Krel!F.1);
+  Gk := [g : g in G | act(g, beta) eq beta];
+  GF := [g : g in G | act(g, rF) eq rF];
+  assert IsAbelian(sub<G | Gk>);
+
+  // eps_F for (K/F, S_F, w): StarkUnitInK gives it for the primes dividing
+  // the conductor; the other places of S_F add the factors 1 - Frob_q^-1
+  // (as in the proof of Corollary 3.9)
+  epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
+  epsF := K!epsF;
+  frakf := Conductor(AbelianExtension(Krel));
+  OF := Integers(F);
+  for p in SigmaQ do
+    for q in Factorization(p*OF) do
+      if Valuation(frakf, q[1]) gt 0 then continue; end if;
+      PK := Factorization(ideal<OK | [OK!(K!(Krel!(F!x))) : x in Generators(q[1])]>)[1][1];
+      fr := FrobeniusAt(GF, act, OK, PK, Norm(q[1]));
+      epsF := epsF / act(fr^-1, epsF);
+    end for;
+  end for;
+
+  // iota defines the place for which epsF is the Stark unit; move it to a
+  // place above the complex place of k: g(eps_F) is the Stark unit for the
+  // embedding iota o g^-1
+  iota0 := func<x | emb(Krel!x)>;
+  g := [g : g in GF | Abs(Im(iota0(act(g^-1, beta)))) gt 10^-10][1];
+  epsF := act(g, epsF);
+  iota := func<x | iota0(act(g^-1, x))>;
+
+  // c: complex conjugation at the places above the real place of k
+  h := [h : h in G | Abs(Im(iota(act(h, beta)))) lt 10^-10][1];
+  iotaR := func<x | iota(act(h, x))>;
+  cs := [g : g in Gk | Abs(iotaR(act(g, K.1)) - ComplexConjugate(iotaR(K.1))) lt 10^-10];
+  assert #cs eq 1;
+  c := cs[1];
+
+  // tau generates Gal(K/L), L = K cap Q^ab the fixed field of [G, G],
+  // chosen with c w = tau w, i.e. iota o c^-1 and iota o tau^-1 define the
+  // same place
+  D := DerivedSubgroup(G);
+  assert #D eq 3;
+  tau := [d : d in D | d ne Id(G)][1];
+  same := function(t)
+    z1 := iota(act(c^-1, K.1));
+    z2 := iota(act(t^-1, K.1));
+    return Abs(z1 - z2) lt 10^-10 or Abs(z1 - ComplexConjugate(z2)) lt 10^-10;
+  end function;
+  if not same(tau) then tau := tau^-1; end if;
+  assert same(tau);
+
+  // sigma_a in Gal(K/k), restricting to zeta_f -> zeta_f^a on L
+  L := FixedField(K, [mG(d) : d in D]);
+  fL := Minimum(Conductor(AbelianExtension(RelativeField(Rationals(), L))));
+  sigma := AssociativeArray();
+  for a in [a : a in [1..fL-1] | GCD(a, fL) eq 1] do
+    ell := a;
+    while not IsPrime(ell) or ell in SigmaQ do ell +:= fL; end while;
+    PK := Factorization(ell*OK)[1][1];
+    frQ := FrobeniusAt([g : g in G], act, OK, PK, ell);
+    sigma[a] := [g : g in Gk | g^-1*frQ in D][1];
+  end for;
+  // Theta_{S_Q}(0) = sum_a (1/2 - a/f) sigma_a^-1 * prod_{p | SigmaQ, p not | f} (1 - sigma_p^-1)
+  // several a can give the same sigma_a (when L is smaller than Q(zeta_f)),
+  // so the terms are collected by multiplying by 1
+  Theta := GroupRingMult([<sigma[a]^-1, 1/2 - a/fL> : a in Keys(sigma)], [<Id(G), 1>]);
+  for p in SigmaQ do
+    if fL mod p ne 0 then
+      Theta := GroupRingMult(Theta, [<Id(G), 1>, <sigma[p mod fL]^-1, -1>]);
+    end if;
+  end for;
+  e := #TorsionSubgroup(UnitGroup(OK));
+  eTheta := [<t[1], e*t[2]> : t in Theta];
+  error if not &and[IsIntegral(t[2]) : t in eTheta], "e Theta is not integral";
+  // Equation 3.3, (1 + c) Theta = 0, and Equation 3.7, e Theta = (1 - c) a
+  assert GroupRingMult(Theta, [<Id(G), 1>, <c, 1>]) eq [];
+  GkF := [g : g in Gk | act(g, rF) eq rF];
+  a := [t : t in eTheta | t[1] in GkF];
+  assert Set(GroupRingMult(a, [<Id(G), 1>, <c, -1>])) eq Set(eTheta);
+
+  // Theorem 3.4: beta^e = eps_F^(1 - tau), c(beta) = beta^-1, eps = beta^a
+  u := GroupRingApply(act, epsF, eTheta);
+  ok, bt := IsPower(epsF / act(tau, epsF), e);
+  error if not ok, "eps_F^(1 - tau) is not an e-th power in K";
+  assert act(c, bt)*bt eq 1;
+  eps := GroupRingApply(act, bt, a);
+  assert IsUnit(OK!eps);
+  assert act(c, eps)*eps eq 1;
+  assert (u / eps^e)^e eq 1;   // u = xi^-a eps^e
+  return eps, rec<recformat<iota, e, c, tau, eTheta, epsF, act> |
+    iota := iota, e := e, c := c, tau := tau, eTheta := eTheta, epsF := epsF, act := act>;
+end function;
