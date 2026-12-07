@@ -68,40 +68,93 @@ end function;
 //       + (tau^2 + sigma^2 + 3 tau sigma - 3 tau - 3 sigma + 1) z/(6 tau sigma)
 //       + (tau + sigma - 1)(1/tau + 1/sigma - 1)/12,
 // with Gamma(z, tau, sigma) = 1/Gamma(z - tau, -tau, sigma) when Im tau < 0.
-// When the smaller of Im t1, Im t2 is below minIm, we reduce that parameter
-// t mod 1 and, if |t| < 1, apply the identity with tau = t: the new
-// parameter -1/t has imaginary part Im(t)/|t|^2, as in the reduction of a
-// point of the upper half-plane to the fundamental domain of SL_2(Z). The
-// step is taken only if it improves both resulting Gamma values; when
-// t1/t2 is nearly real this single step does not help, and reducing such a
-// pair needs a genuinely 3-dimensional reduction (not implemented).
 FVQ := func<z, t, s | z^3/(3*t*s) - (t+s-1)/(2*t*s)*z^2
   + (t^2+s^2+3*t*s-3*t-3*s+1)/(6*t*s)*z + (t+s-1)*(1/t+1/s-1)/12>;
 
-function LogEllipticGamma(z, t1, t2 : minIm := 0.05, depth := 0)
-  CC := Parent(z);
-  pi := Pi(RealField(CC));
-  // parameters in the lower half-plane
-  if Im(t1) lt 0 then return -$$(z - t1, -t1, t2 : minIm := minIm, depth := depth); end if;
-  if Im(t2) lt 0 then return -$$(z - t2, t1, -t2 : minIm := minIm, depth := depth); end if;
-  if Im(t1) lt Im(t2) then t1, t2 := Explode([t2, t1]); end if;
-  // now Im t1 >= Im t2 > 0; Gamma is 1-periodic in z, t1 and t2
-  t2 -:= Round(Real(t2));
-  // the smaller imaginary part of a pair after flipping parameters to the
-  // upper half-plane (the cost of evaluating the pair is about its inverse)
-  mi := func<u, v | Min(Abs(Im(u)), Abs(Im(v)))>;
-  // take the step only if both resulting Gamma values are better conditioned
-  // than this one (otherwise steps can cycle: t1/t2 may be nearly real)
-  if Im(t2) ge minIm or Abs(t2) gt 0.9 or depth gt 60 or
-     Min(mi(t1/t2, -1/t2), mi(-t2/t1, -1/t1)) le Im(t2) then
-    return LogEllipticGammaDirect(z, t1, t2);
+// Gamma(z, t1, t2) with Im t1, Im t2 nonzero, by direct evaluation
+function LogGammaAnyHalf(z, t1, t2)
+  if Im(t1) lt 0 then return -LogGammaAnyHalf(z - t1, -t1, t2); end if;
+  if Im(t2) lt 0 then return -LogGammaAnyHalf(z - t2, t1, -t2); end if;
+  return LogEllipticGammaDirect(z, t1, t2);
+end function;
+
+// The elliptic gamma functions Gamma_{a,b}(w, x; Z^3) of BCG (2.4) for
+// a, b in the dual lattice Z^3 forming a unimodular pair, x in C^3 the
+// values of a linear map Z^3 -> C on the standard basis. Write
+// nu(x) = (Im x2 conj x3, Im x3 conj x1, Im x1 conj x2), so that
+// Im(x(u) conj x(v)) = <nu, u x v>; then x is in U_a iff <a, nu> > 0.
+// For (a, b), gamma = a x b, alpha and beta in Z^3 with a(alpha) = b(beta) = 1,
+// b(alpha) = a(beta) = 0, and by BCG (2.7)
+//   Gamma_{a,b}(w, x) = Gamma(w/x(gamma), x(alpha)/x(gamma), x(beta)/x(gamma)),
+// whose parameters have imaginary parts -<a, nu>/|x(gamma)|^2 and
+// <b, nu>/|x(gamma)|^2. Evaluating it costs about
+//   |x(a x b)|^2 / min(<a, nu>, <b, nu>).
+// For a unimodular triple (a, b, c) with x in U_a, U_b, U_c, with
+// (u1, u2, u3) the basis dual to (a, b, c), t = x(u1)/x(u3), s = x(u2)/x(u3),
+//   log G_ab + log G_bc + log G_ca
+//     = pi i det(a, b, c) Q(-w/x(u3) + t + s; t, s)  mod 2 pi i,
+// which is Felder-Varchenko's identity moved by SL_3(Z) (checked
+// numerically to 1e-59 on random triples). So
+//   log G_ab = pi i det Q + log G_ac + log G_cb,
+// and we choose c to make the lines a x c and c x b short in |x|: this is
+// Euclid's algorithm in the planes ker a and ker b, and the reduction of
+// the parameters under SL_3(Z).
+Cross := func<u, v | [u[2]*v[3]-u[3]*v[2], u[3]*v[1]-u[1]*v[3], u[1]*v[2]-u[2]*v[1]]>;
+Dot := func<u, v | &+[u[i]*v[i] : i in [1..3]]>;
+NuOf := func<x | [Im(x[2]*Conjugate(x[3])), Im(x[3]*Conjugate(x[1])), Im(x[1]*Conjugate(x[2]))]>;
+XOf := func<x, v | &+[v[i]*x[i] : i in [1..3]]>;
+PairCost := func<a, b, x, nu | Abs(XOf(x, Cross(a, b)))^2 / Min(Dot(a, nu), Dot(b, nu))>;
+
+function PairLogGammaDirect(a, b, w, x)
+  g := Cross(a, b);
+  A := Matrix(Integers(), [a, b]);
+  al := Eltseq(Solution(Transpose(A), Vector(Integers(), [1, 0])));
+  be := Eltseq(Solution(Transpose(A), Vector(Integers(), [0, 1])));
+  xg := XOf(x, g);
+  vprintf User5: "leaf: z %o, t1 %o, t2 %o\n", ChangePrecision(w/xg, 6), ChangePrecision(XOf(x, al)/xg, 6), ChangePrecision(XOf(x, be)/xg, 6);
+  return LogGammaAnyHalf(w/xg, XOf(x, al)/xg, XOf(x, be)/xg);
+end function;
+
+function PairLogGamma(a, b, w, x : maxCost := 20, depth := 0)
+  CC := Parent(w);
+  nu := NuOf(x);
+  cost := PairCost(a, b, x, nu);
+  if cost le maxCost or depth ge 200 then
+    return PairLogGammaDirect(a, b, w, x);
   end if;
-  // Gamma(z, t2, t1) = e^(-pi i Q(z; t2, t1)) Gamma(z/t2, t1/t2, -1/t2)
-  //                    / Gamma((z - t2)/t1, -t2/t1, -1/t1)
-  vprintf User3: "depth %o: Im t2 %o -> Im(-1/t2) %o\n", depth, RealField(5)!Im(t2), RealField(5)!Im(-1/t2);
-  return $$(z/t2, t1/t2, -1/t2 : minIm := minIm, depth := depth + 1)
-    - pi*CC.1*FVQ(z, t2, t1)
-    - $$((z - t2)/t1, -t2/t1, -1/t1 : minIm := minIm, depth := depth + 1);
+  // c0 with det(a, b, c0) = <c0, a x b> = 1, then c = c0 + i a + j b with
+  // a x c = a x c0 + j gamma and c x b = c0 x b + i gamma made short
+  g := Cross(a, b);
+  c0 := Eltseq(Solution(Matrix(Integers(), 3, 1, g), Vector(Integers(), [1])));
+  xg := XOf(x, g);
+  j := Round(-Real(XOf(x, Cross(a, c0)) * Conjugate(xg)) / Abs(xg)^2);
+  i := Round(-Real(XOf(x, Cross(c0, b)) * Conjugate(xg)) / Abs(xg)^2);
+  c := [c0[l] + i*a[l] + j*b[l] : l in [1..3]];
+  if Dot(c, nu) lt 0 then c := [-t : t in c]; end if;
+  if Dot(c, nu) le 0 or Max(PairCost(a, c, x, nu), PairCost(c, b, x, nu)) ge cost then
+    return PairLogGammaDirect(a, b, w, x);
+  end if;
+  vprintf User3: "depth %o: cost %o -> %o, %o\n", depth, RealField(5)!cost,
+    RealField(5)!PairCost(a, c, x, nu), RealField(5)!PairCost(c, b, x, nu);
+  M := Matrix(Integers(), [a, b, c]);
+  u := [Eltseq(Transpose(M^-1)[l]) : l in [1..3]];
+  xp := [XOf(x, ul) : ul in u];
+  t := xp[1]/xp[3]; s := xp[2]/xp[3];
+  pi := Pi(RealField(CC));
+  return pi*CC.1*Determinant(M)*FVQ(-w/xp[3] + t + s, t, s)
+    + PairLogGamma(a, c, w, x : maxCost := maxCost, depth := depth + 1)
+    + PairLogGamma(c, b, w, x : maxCost := maxCost, depth := depth + 1);
+end function;
+
+// log Gamma(z, t1, t2) for Im t1, Im t2 > 0: with x = (-t1, t2, 1),
+// Gamma(z, t1, t2) = 1/G_{e1*, e2*}(z - t1, x), reduced as above.
+function LogEllipticGamma(z, t1, t2 : maxCost := 20)
+  CC := Parent(z);
+  assert Im(t1) gt 0 and Im(t2) gt 0;
+  // Gamma is 1-periodic in z, t1 and t2; the reduction divides z by the
+  // short values x(gamma'), so start from small z
+  z -:= Round(Real(z)); t1 -:= Round(Real(t1)); t2 -:= Round(Real(t2));
+  return -PairLogGamma([1, 0, 0], [0, 1, 0], z - t1, [-t1, t2, CC!1] : maxCost := maxCost);
 end function;
 
 function EllipticGamma(z, t1, t2)
@@ -126,7 +179,7 @@ end function;
 // (coprime to 6 N(f), of odd prime norm) and the complex embedding x of k,
 // given as a root xk of DefiningPolynomial(k) in CC; xR is the real root.
 // Returns Gamma_{a,h}(Lat) and h.
-function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdivide := true)
+function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdivide := false)
   k := NumberField(Order(f));
   CC := Parent(xk);
   Ok := Integers(k);
@@ -262,9 +315,9 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdiv
     error "no sign of a gives Im tau1, Im tau2 > 0";
   end function;
 
-  // cost of evaluating the factors: each Gamma(z, t1, t2) needs about
-  // 1/min(Im t1, Im t2) terms
-  cost := func<ts | &+[1/Min(Im(t[1]), Im(t[2])) : t in ts]>;
+  // cost of evaluating the factors: with the SL_3(Z) reduction in
+  // LogEllipticGamma, a factor costs about 1 + log(1/min(Im t1, Im t2))
+  cost := func<ts | &+[1 + Log(1/Min(Im(t[1]), Im(t[2]))) : t in ts]>;
 
   // Gamma_{a,h} does not depend on h (Proposition 5.4): use the admissible
   // lambda that is cheapest to evaluate, unless one is given
@@ -282,9 +335,11 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdiv
   zs := setup(lambda : subdivide := subdivide);
   vprintf User1: "%o factors, min Im tau %o\n", #zs, RealField(5)!Min([Min(Im(t[2]), Im(t[3])) : t in zs]);
   val := CC!1;
-  for t in zs do
-    z, t1, t2 := Explode(t);
+  for i in [1..#zs] do
+    z, t1, t2 := Explode(zs[i]);
+    T := Cputime();
     val *:= EllipticGamma(z, t1, t2)^Na / EllipticGamma(Na*z, Na*t1, Na*t2);
+    vprintf User4: "factor %o: z %o, tau1 %o, tau2 %o, %o s\n", i, ChangePrecision(z, 6), ChangePrecision(t1, 6), ChangePrecision(t2, 6), Cputime(T);
   end for;
   return val, lambda/q;
 end function;

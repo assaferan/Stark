@@ -2,15 +2,16 @@
 // Zhang, arXiv:2611.33349.
 //  - BCG's three values Gamma_{a,h}(p1 b^-j)^-1 for Dasgupta's example
 //    (arXiv:2311.04110, Section 2.4), to the 10 digits printed there.
-//  - Felder-Varchenko's modular identity at random points, and the
-//    reduction step against direct evaluation.
+//  - Felder-Varchenko's modular identity and its SL_3(Z) cocycle form at
+//    random points, and the reduction against direct evaluation.
 //  - Proposition 5.7: for k = Q(x^3 + 3x^2 + 3x + 3) and f the product of
 //    the primes above 2 and 3, K = k(f) is cyclotomic and
 //    Gamma_a(f b^-1) = iota((xi u)^sigma_b) for one xi in mu(K) and every
 //    class b, with u^W = eps^(N(a) - sigma_a) and eps the Theorem A unit.
 //    This is a numerical check, not a proof.
 
-import "elliptic_gamma.m" : EllipticGammaValue, LogEllipticGamma, LogEllipticGammaDirect, FVQ;
+import "elliptic_gamma.m" : EllipticGammaValue, LogEllipticGamma, LogEllipticGammaDirect, FVQ,
+  PairLogGammaDirect, LogGammaAnyHalf;
 import "thm_a.m" : ThmAUnitDescent, FrobeniusAt;
 SetColumns(0);
 _<x> := PolynomialRing(Rationals());
@@ -31,22 +32,39 @@ end for;
 print "BCG's values for Dasgupta's example reproduced";
 
 pi := Pi(RealField(CC));
-LG := function(z, t1, t2)
-  if Im(t1) lt 0 then return -LogEllipticGammaDirect(z - t1, -t1, t2); end if;
-  if Im(t2) lt 0 then return -LogEllipticGammaDirect(z - t2, t1, -t2); end if;
-  return LogEllipticGammaDirect(z, t1, t2);
-end function;
+LG := LogGammaAnyHalf;
 for tr in [<0.3+0.2*I, 0.4+0.9*I, -0.2+0.7*I>, <0.1+0.5*I, 0.7+1.1*I, 0.3+0.6*I>] do
   z, t, s := Explode(tr);
   d := LG(z/t, s/t, -1/t) - pi*I*FVQ(z, t, s) - LG((z-t)/s, -t/s, -1/s) - LG(z, t, s);
   assert Abs(d) lt 10^-25;
 end for;
+// the cocycle for unimodular triples (a, b, c) with x in U_a, U_b, U_c:
+// log G_ab + log G_bc + log G_ca = pi i det Q(-w/x(u3) + t + s; t, s) mod 2 pi i
+nu := func<x | [Im(x[2]*Conjugate(x[3])), Im(x[3]*Conjugate(x[1])), Im(x[1]*Conjugate(x[2]))]>;
+SetSeed(1);
+for trial in [1..4] do
+  repeat g := Matrix(Integers(), 3, 3, [Random(-3, 3) : i in [1..9]]); until Abs(Determinant(g)) eq 1;
+  xx := [CC | Random(-100, 100)/50 + Random(-100, 100)/50*I : i in [1..3]];
+  n := nu(xx);
+  T := [Eltseq(g[i]) : i in [1..3]];
+  T := [[(&+[t[i]*n[i] : i in [1..3]] gt 0 select 1 else -1)*t[i] : i in [1..3]] : t in T];
+  a, b, c := Explode(T);
+  w := CC!(Random(-100, 100)/100 + Random(-100, 100)/100*I);
+  M := Matrix(Integers(), [a, b, c]);
+  xp := [&+[u[i]*xx[i] : i in [1..3]] : u in [Eltseq(Transpose(M^-1)[l]) : l in [1..3]]];
+  t := xp[1]/xp[3]; s := xp[2]/xp[3];
+  r := (PairLogGammaDirect(a, b, w, xx) + PairLogGammaDirect(b, c, w, xx) + PairLogGammaDirect(c, a, w, xx)
+        - pi*I*Determinant(M)*FVQ(-w/xp[3] + t + s, t, s)) / (2*pi*I);
+  assert Abs(r - Round(Real(r))) lt 10^-25;
+end for;
+// the SL_3(Z) reduction against direct evaluation, including a pair with
+// tau1/tau2 nearly real (where a single Felder-Varchenko step cycles)
 for tr in [<0.3+0.05*I, 0.58724990+0.074875454*I, 2.6086734+0.0031858453*I>,
            <0.1+0.002*I, 0.086403470+0.027802911*I, 0.0065835907+0.0025328164*I>] do
   z, t1, t2 := Explode(tr);
   assert Abs(Exp(LogEllipticGamma(z, t1, t2) - LogEllipticGammaDirect(z, t1, t2)) - 1) lt 10^-25;
 end for;
-print "Felder-Varchenko identity and reduction step checked";
+print "Felder-Varchenko identity, its SL_3(Z) cocycle form and the reduction checked";
 
 procedure CheckProp57(t, Sigma, exps)
   T0 := Cputime();

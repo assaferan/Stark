@@ -32,7 +32,11 @@ has imaginary part at most $x_\R(\eta)^{1/2}/J$, where $\eta$ is the unit
 of Definition~5.1 and $J$ is an index that is large in practice. This is a
 property of $(k,\ff)$, not of the choices of $h$, $\alpha$, $\beta$ or the
 representatives, so fields with a large unit $\eta$ need a reduction of the
-parameters under $\mathrm{SL}_3(\Z)$ (Section~\ref{sec:fv}).
+parameters under $\mathrm{SL}_3(\Z)$. Section~\ref{sec:fv} gives one:
+Felder--Varchenko's modular identity, written as a cocycle relation for
+unimodular triples of linear forms (Proposition~\ref{prop:cocycle}), lets us
+replace a badly conditioned value by two better ones, by Euclid's algorithm
+in the planes $\ker a$ and $\ker b$.
 
 \section{Setting}
 
@@ -188,32 +192,79 @@ Felder and Varchenko \cite[Theorem~4.1]{FV} prove
 \]
 with $\Gamma(z,\tau,\sigma)=\Gamma(z-\tau,-\tau,\sigma)^{-1}$ for
 $\Img\tau<0$. We checked this identity numerically to $10^{-30}$ at random
-points. Taking $\tau$ to be the parameter with small imaginary part,
-reduced so that $|\Rea\tau|\le\frac12$, the new parameter $-1/\tau$ has
-imaginary part $\Img\tau/|\tau|^2$: this is one step of the reduction of
-$\tau$ to the fundamental domain of $\mathrm{SL}_2(\Z)$, and it costs one
-extra, better-conditioned, $\Gamma$ value.
+points.
 
-The code applies the step only when both resulting values are better
-conditioned than the original. That works when $\tau_1/\tau_2$ is far from
-real: for $(\tau_1,\tau_2)=(0.587+0.075i,\ 2.609+0.0032i)$ two steps raise
-the small imaginary part to $0.10$, and the result agrees with direct
-evaluation to $10^{-28}$. It fails when $\tau_1/\tau_2$ is nearly real,
-because then $\tau_1/\tau_2$ becomes the new small parameter and the next
-step undoes the first; this happens for $(0.086+0.028i,\ 0.0066+0.0025i)$
-from $d_k=-135$.
+\subsection*{Linear forms}
+Take $L=\Z^3$ with dual $\Lambda=\Z^3$, and let $x\in\C^3$ be the values of
+a linear map $L\to\C$ on the standard basis. Put
+$\nu=(\Img x_2\bar x_3,\ \Img x_3\bar x_1,\ \Img x_1\bar x_2)$, so that
+$\Img(x(u)\overline{x(v)})=\langle\nu,u\times v\rangle$; then
+$x\in U_a$ if and only if $\langle a,\nu\rangle>0$. For a unimodular pair
+$(a,b)$ (part of a basis of $\Lambda$), let $\gamma=a\times b$ and
+$\alpha,\beta\in L$ with $a(\alpha)=b(\beta)=1$, $b(\alpha)=a(\beta)=0$. By
+\cite[(2.7)]{BCG}
+\[
+  G_{a,b}(w,x):=\Gamma_{a,b}(w,x;L)
+  =\Gamma\!\left(\frac{w}{x(\gamma)},\frac{x(\alpha)}{x(\gamma)},
+  \frac{x(\beta)}{x(\gamma)}\right),
+\]
+with parameters of imaginary parts $-\langle a,\nu\rangle/|x(\gamma)|^2$ and
+$\langle b,\nu\rangle/|x(\gamma)|^2$. So evaluating $G_{a,b}$ costs about
+\[
+  \kappa(a,b)=\frac{|x(a\times b)|^2}{\min(\langle a,\nu\rangle,\langle b,\nu\rangle)},
+\]
+and a pair is cheap exactly when its line $a\times b$ is short for $|x|$.
+This is Proposition~\ref{prop:small} again: there $\langle a,\nu\rangle$ is
+small and $|x(\gamma)|$ is not.
 
-What is needed is a genuinely three-dimensional reduction: a choice of
-basis of $\sL$, adapted to the point $\langle x\rangle$ of
-$\mathbf{P}^2(\C)\setminus\mathbf{P}^2(\R)$ \cite[(2.12)]{BCG}, together
-with the cocycle relations of Felder--Henriques--Rossi--Zhu \cite{FHRZ}
-to rewrite $\Gamma_{a,b}$ as a product of values whose parameters all have
-imaginary parts bounded below, much as reduction to the fundamental domain
-makes theta functions cheap to evaluate. Proposition~\ref{prop:small}
-shows that splitting in the plane of $a$ and $b$ cannot do this: the
-reduction must use forms that do not vanish on $\gamma$. We expect the
-number of resulting factors to grow like $\log(1/\Img\tau_2)$, which would
-make the fields of Table~\ref{tab:eta} feasible.
+\begin{proposition}[numerical]
+\label{prop:cocycle}
+Let $(a,b,c)$ be a basis of $\Lambda$ with $x\in U_a\cap U_b\cap U_c$, let
+$(u_1,u_2,u_3)$ be the dual basis of $L$, and put
+$t=x(u_1)/x(u_3)$, $s=x(u_2)/x(u_3)$. Then
+\[
+  \log G_{a,b}+\log G_{b,c}+\log G_{c,a}
+  \equiv \pi i\,\det(a,b,c)\,Q\!\left(-\frac{w}{x(u_3)}+t+s;\ t,s\right)
+  \pmod{2\pi i}.
+\]
+\end{proposition}
+
+This is Felder--Varchenko's identity moved by $\mathrm{SL}_3(\Z)$, using
+$\Gamma_{ga,gb}(w,gx)=\Gamma_{a,b}(w,x)$ \cite[(2.8)]{BCG}. We found the
+normalisation by matching against $Q$ and checked it on random unimodular
+triples, with $\det=\pm1$, to $10^{-59}$; a written proof should follow
+from \cite{FHRZ}. It is the cocycle (gerbe) property of
+Felder--Henriques--Rossi--Zhu in the unimodular case.
+
+\subsection*{The algorithm}
+To evaluate $G_{a,b}$ with $\kappa(a,b)$ large, complete $(a,b)$ by some
+$c_0$ with $\det(a,b,c_0)=1$ and take $c=c_0+ia+jb$. Then
+$a\times c=a\times c_0+j\gamma$ and $c\times b=c_0\times b+i\gamma$, so we
+choose $j$ and $i$ to make $|x(a\times c)|$ and $|x(c\times b)|$ as small as
+possible (one step of Gauss reduction in the planes $\ker a$ and $\ker b$),
+replace $c$ by $-c$ if needed so that $x\in U_c$, and use
+\[
+  \log G_{a,b}=\pi i\det(a,b,c)\,Q(\cdots)+\log G_{a,c}+\log G_{c,b},
+\]
+recursing on $(a,c)$ and $(c,b)$ until $\kappa\le20$. A step is taken only
+when both new costs are below the old one. A single value
+$\Gamma(z,\tau_1,\tau_2)$ is $G_{e_2^*,e_1^*}(z-\tau_1,(-\tau_1,\tau_2,1))$;
+we first reduce $z$, $\tau_1$, $\tau_2$ mod $1$, since the recursion divides
+$w$ by the shortened values $x(a\times c)$.
+
+The single-step version, Felder--Varchenko applied to the smaller
+parameter, cycles when $\tau_1/\tau_2$ is nearly real. That happens for
+$(\tau_1,\tau_2)=(0.086+0.028i,\ 0.0066+0.0025i)$ from $d_k=-135$. The
+recursion handles it: the cost drops from $395$ to below $50$ in two steps,
+and the value agrees with direct evaluation to $5\cdot10^{-28}$.
+
+For $d_k=-588$, where $\Img\tau_2=3.4\cdot10^{-7}$, three steps take the cost
+from $3\cdot10^6$ to leaves of cost at most $27$, and a factor takes about
+$0.25$ seconds. Direct evaluation would need about $10^{10}$ operations. The
+remaining cost comes from the leaves' first arguments
+$w/x(a\times c)$, which grow as the lines get shorter: $|\Img z|$ reaches
+about $13$ against parameters with imaginary part about $0.1$. Reducing $w$
+along with the lattice is the next improvement.
 
 \section{Evidence for Proposition 5.7}
 
@@ -243,7 +294,9 @@ $-324$ & $\mathfrak p_2\mathfrak p_2'\mathfrak p_3$ & $2$ & $7$ & $\zeta_6^2$ & 
 Our search found $75$ moduli satisfying the hypotheses above with
 $|d_k|\le1500$, $1<[K:k]\le12$, and $\ff$ the product of the primes above two
 or three rational primes, at most one of them squared. Only nine have
-$|\log x_\R(\eta)|\le5$, which is where the current code is practical.
+$|\log x_\R(\eta)|\le5$, which is where direct evaluation is practical. The
+reduction of Section~\ref{sec:fv} is meant to remove that restriction; runs
+on the fields with larger $\eta$ are in progress.
 
 \begin{thebibliography}{9}
 \bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia,
