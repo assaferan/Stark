@@ -44,7 +44,7 @@ magma -b test_dasgupta.m < /dev/null   # about 6 s
 magma -b test_bcg.m < /dev/null        # about 1 s
 magma -b test_thm_a.m < /dev/null         # about 30 s
 magma -b test_thm_a_descent.m < /dev/null  # about 25 s
-magma -b test_lemma_3_8.m < /dev/null      # about 7 min
+magma -b test_lemma_3_8.m < /dev/null      # about 8 min
 
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null
