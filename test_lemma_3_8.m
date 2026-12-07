@@ -85,6 +85,9 @@ CheckOnePrime(X^3 + X + 1, 31, 31, 6);
 CheckOnePrime(X^3 - 3, 3, 9, 6);
 // the same k with L = F = Q(zeta_3): K/F is still ramified above 3
 CheckOnePrime(X^3 - 3, 3, 3, 2);
+// K = kF the Hilbert class field of F = Q(sqrt -31), unramified over F:
+// eps = 1 and every L'_S(0, chi) vanishes
+CheckOnePrime(X^3 + X + 1, 31, 31, 2);
 // The descent case is vacuous here: if F is not in K, then L has odd degree
 // (the even degree subfields of Q(zeta_N) contain F), so L is totally real,
 // every chi is trivial at the real place of k, L_S(s, chi) vanishes to

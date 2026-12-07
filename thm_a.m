@@ -85,13 +85,34 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   if #SigmaQ eq 1 then
     // Lemma 3.8: p ramifies in F, and S_F = {q, infinity} for the prime q
     // of F above p. StarkUnitInK takes S_F to be the primes dividing the
-    // conductor, so q must divide it. It does unless K/F is unramified,
-    // e.g. K = kF the Hilbert class field of F; that forces L = F, but L = F
-    // with K/F ramified (k = Q(3^(1/3)), K = k(zeta_3)) is fine.
+    // conductor, so q must divide it. It does unless K/F is unramified
+    // (L = F with K/F ramified, as for k = Q(3^(1/3)), K = k(zeta_3), is
+    // fine).
     q := Factorization(SigmaQ[1]*OF);
     assert #q eq 1 and q[1][2] eq 2;
-    error if Valuation(frakf, q[1][1]) eq 0,
-      "Lemma 3.8 with K/F unramified is not implemented";
+    if Valuation(frakf, q[1][1]) eq 0 then
+      // K/F unramified: K lies in the Hilbert class field of F, so
+      // L = F (F has prime discriminant, so its genus field is F) and
+      // K = kF = k(sqrt d_k). Then eps = 1. Indeed q = (sqrt d_k) is
+      // principal, so it splits completely in K/F, and some prime P of k
+      // above p splits in K/k. For the character chi of order 2 of
+      // Gal(K/k) the Euler factor 1 - chi(P) = 0, so L'_S(0, chi) = 0;
+      // for the trivial character L_S vanishes to order |S| - 1 >= 2.
+      // So eps = 1 satisfies Definition 2.1, and the factors of
+      // Corollary 3.9 for further places keep it 1.
+      assert Degree(K) eq 6 and #Gk eq 2;
+      rho := [g : g in Gk | g ne Id(G)][1];
+      PK := [P[1] : P in Factorization(SigmaQ[1]*OK)];
+      error if not exists{P : P in PK |
+          ideal<OK | [OK!act(rho, K!x) : x in Generators(P)]> ne P},
+        "no prime of k above p splits in K/k";
+      CC := ComplexField(prec);
+      rts := [r[1] : r in Roots(DefiningPolynomial(K), CC)];
+      iota := hom<K -> CC | [r : r in rts |
+        Abs(Im(hom<K -> CC | r>(beta))) gt 10^-10][1]>;
+      return K!1, rec<recformat<iota, e, c, tau, eTheta, epsF, act> |
+        iota := iota, e := #TorsionUnitGroup(K), act := act>;
+    end if;
   end if;
   epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
   epsF := K!epsF;
