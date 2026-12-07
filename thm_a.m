@@ -85,12 +85,13 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   if #SigmaQ eq 1 then
     // Lemma 3.8: p ramifies in F, and S_F = {q, infinity} for the prime q
     // of F above p. StarkUnitInK takes S_F to be the primes dividing the
-    // conductor, so q must divide it (it does unless K/F is unramified,
-    // i.e. L = F).
+    // conductor, so q must divide it. It does unless K/F is unramified,
+    // e.g. K = kF the Hilbert class field of F; that forces L = F, but L = F
+    // with K/F ramified (k = Q(3^(1/3)), K = k(zeta_3)) is fine.
     q := Factorization(SigmaQ[1]*OF);
     assert #q eq 1 and q[1][2] eq 2;
     error if Valuation(frakf, q[1][1]) eq 0,
-      "Lemma 3.8 with K/F unramified (L = F) is not implemented";
+      "Lemma 3.8 with K/F unramified is not implemented";
   end if;
   epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
   epsF := K!epsF;
