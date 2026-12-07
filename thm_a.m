@@ -1,6 +1,7 @@
-// The Stark unit of Zhang's Theorem A ("The Stark conjectures for cyclotomic
-// extensions of complex cubic fields"), constructed as in the proof of
-// Theorem 3.4 from the elliptic Stark unit eps_F of Theorem 3.7.
+// The Stark units of Zhang's Theorems A and B, as in R. Zhang, "Stark units
+// and cyclotomic Iwasawa theory over complex cubic fields", arXiv:2611.33349
+// (all numbering below is from that version). The Theorem A unit is built as
+// in Proposition 3.4 from the elliptic Stark unit eps_F of Theorem 3.9.
 //
 // Input: an absolute field K, Galois over Q, a complex cubic field
 // k = Q(beta) inside K with K/k cyclotomic (K = kL, L = K cap Q^ab), and a
@@ -8,10 +9,11 @@
 // K/Q. S, S_F and S_Q are the places of k, F and Q above SigmaQ and
 // infinity, F the quadratic resolvent of k.
 //
-// ThmAUnit handles the case F in K: Theorem 3.4 with k_0 = Q when SigmaQ
-// has at least two primes, and Lemma 3.8 when SigmaQ = {p} (then K/Q is
+// ThmAUnit handles the case F in K: Proposition 3.4 with k_0 = Q when SigmaQ
+// has at least two primes, and Lemma 3.10 when SigmaQ = {p} (then K/Q is
 // ramified only at p, and eps_F is an S_F-unit but not a unit).
 // ThmAUnitDescent below handles F not in K by the descent of Lemma 3.5.
+// ThmBUnits gives the rank-2 units of Theorem B (Proposition 4.14).
 //
 // Notation: for x in K and a = sum n_g g in Z[Gal(K/k)], x^a is
 // prod g(x)^n_g; group ring elements are lists of <g, n_g>.
@@ -79,11 +81,11 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
 
   // eps_F for (K/F, S_F, w): StarkUnitInK gives it for the primes dividing
   // the conductor; the other places of S_F add the factors 1 - Frob_q^-1
-  // (as in the proof of Corollary 3.9)
+  // (as in the proof of Theorem A)
   frakf := Conductor(AbelianExtension(Krel));
   OF := Integers(F);
   if #SigmaQ eq 1 then
-    // Lemma 3.8: p ramifies in F, and S_F = {q, infinity} for the prime q
+    // Lemma 3.10: p ramifies in F, and S_F = {q, infinity} for the prime q
     // of F above p. StarkUnitInK takes S_F to be the primes dividing the
     // conductor, so q must divide it. It does unless K/F is unramified
     // (L = F with K/F ramified, as for k = Q(3^(1/3)), K = k(zeta_3), is
@@ -98,8 +100,8 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
       // above p splits in K/k. For the character chi of order 2 of
       // Gal(K/k) the Euler factor 1 - chi(P) = 0, so L'_S(0, chi) = 0;
       // for the trivial character L_S vanishes to order |S| - 1 >= 2.
-      // So eps = 1 satisfies Definition 2.1, and the factors of
-      // Corollary 3.9 for further places keep it 1.
+      // So eps = 1 satisfies Definition 2.1 (see also Remark 3.12), and
+      // the factors in the proof of Theorem A for further places keep it 1.
       assert Degree(K) eq 6 and #Gk eq 2;
       rho := [g : g in Gk | g ne Id(G)][1];
       PK := [P[1] : P in Factorization(SigmaQ[1]*OK)];
@@ -110,8 +112,8 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
       rts := [r[1] : r in Roots(DefiningPolynomial(K), CC)];
       iota := hom<K -> CC | [r : r in rts |
         Abs(Im(hom<K -> CC | r>(beta))) gt 10^-10][1]>;
-      return K!1, rec<recformat<iota, e, c, tau, eTheta, epsF, act> |
-        iota := iota, e := #TorsionUnitGroup(K), act := act>;
+      return K!1, rec<recformat<iota, e, c, tau, eTheta, epsF, beta, act, G, mG, Gk> |
+        iota := iota, e := #TorsionUnitGroup(K), act := act, G := G, mG := mG, Gk := Gk>;
     end if;
   end if;
   epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
@@ -177,13 +179,14 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   e := #TorsionSubgroup(UnitGroup(OK));
   eTheta := [<t[1], e*t[2]> : t in Theta];
   error if not &and[IsIntegral(t[2]) : t in eTheta], "e Theta is not integral";
-  // Equation 3.3, (1 + c) Theta = 0, and Equation 3.7, e Theta = (1 - c) a
+  // (1 + c) Theta = 0 and e Theta = (1 - c) a, as in the proof of
+  // Proposition 3.4
   assert GroupRingMult(Theta, [<Id(G), 1>, <c, 1>]) eq [];
   GkF := [g : g in Gk | act(g, rF) eq rF];
   a := [t : t in eTheta | t[1] in GkF];
   assert Set(GroupRingMult(a, [<Id(G), 1>, <c, -1>])) eq Set(eTheta);
 
-  // Lemma 3.8: eps_F has equal valuations at the primes of K above q (Tate's
+  // Lemma 3.10: eps_F has equal valuations at the primes of K above q (Tate's
   // normalisation), so eps_F^(1 - tau) and c(eps_F)/tau(eps_F) are units
   if #SigmaQ eq 1 then
     QK := Factorization(ideal<OK | [OK!(K!(Krel!(F!x))) : x in Generators(q[1][1])]>);
@@ -193,7 +196,7 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
     assert IsIntegral(x) and IsIntegral(1/x);
   end if;
 
-  // Theorem 3.4: beta^e = eps_F^(1 - tau), c(beta) = beta^-1, eps = beta^a
+  // Proposition 3.4: beta^e = eps_F^(1 - tau), c(beta) = beta^-1, eps = beta^a
   u := GroupRingApply(act, epsF, eTheta);
   ok, bt := IsPower(epsF / act(tau, epsF), e);
   error if not ok, "eps_F^(1 - tau) is not an e-th power in K";
@@ -202,8 +205,9 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   assert IsUnit(OK!eps);
   assert act(c, eps)*eps eq 1;
   assert (u / eps^e)^e eq 1;   // u = xi^-a eps^e
-  return eps, rec<recformat<iota, e, c, tau, eTheta, epsF, act> |
-    iota := iota, e := e, c := c, tau := tau, eTheta := eTheta, epsF := epsF, act := act>;
+  return eps, rec<recformat<iota, e, c, tau, eTheta, epsF, beta, act, G, mG, Gk> |
+    iota := iota, e := e, c := c, tau := tau, eTheta := eTheta, epsF := epsF, beta := bt, act := act,
+    G := G, mG := mG, Gk := Gk>;
 end function;
 
 // Tate's criterion: for eps in K, with K/k abelian, mu_W in K and gs the
@@ -236,9 +240,9 @@ function IsAbelianKummer(act, gs, eps, W)
   return true;
 end function;
 
-// Theorem A when F is not in K (Corollary 3.9): construct the Stark unit
-// for K' = KF with ThmAUnit, then descend to K as in Lemma 3.5 (Tate,
-// [Das99, Proposition 6.4.4]): eps^(W_K'/W_K) = zeta N_{K'/K}(eps') for
+// Theorem A when F is not in K: construct the Stark unit for K' = KF with
+// ThmAUnit, then descend to K as in Lemma 3.5 (Tate, Les conjectures de
+// Stark, Ch. IV, Prop. 3.5): eps^(W_K'/W_K) = zeta N_{K'/K}(eps') for
 // some zeta in mu(K). K is an absolute field with K/k abelian; the result
 // is checked with Tate's criterion. Returns eps, the embedding of K
 // defining w, the action of Aut(K) and the elements of Gal(K/k).
@@ -275,4 +279,65 @@ function ThmAUnitDescent(K, beta, SigmaQ : prec := 50)
     end if;
   end for;
   error "no root of zeta N(eps') satisfies Tate's criterion";
+end function;
+
+// Theorem B (rank 2) when F is in K and SigmaQ has at least two primes:
+// the units uR in L^+ and uC in K^+ of eq:rank-two-unit-definition, for
+// (K^+/k, S), S the places above SigmaQ and infinity, K^+ and L^+ the fixed
+// fields of the complex conjugation c at the real place of k.
+//  - uR is Stark's cyclotomic unit for (L^+/Q, S_Q) at the real place of
+//    L^+ below iota (Theorem 3.8): with f the conductor of L^+ times the
+//    other primes of SigmaQ (so f is not a prime power) and H the subgroup
+//    of (Z/f)^* fixing L^+, uR = prod_{a in H} (1 - zeta_f^a), and
+//    L'_{S_Q}(0, chi) = -(1/2) sum_a chi(a) log|1 - zeta_f^a| gives
+//    Definition 2.1(i) at the embedding zeta_f -> exp(2 pi i/f).
+//  - uC = N_{K/K^+}(eps_F)^3 / N_{K/L^+}(eps_F), with eps_F the Stark unit
+//    for (K/F, S_F) at the place iota (Proposition 4.14).
+// Also checks N_{K^+/L^+}(uC) = 1 and that gamma = N_{K/K^+}(beta^(2 + tau))
+// satisfies gamma^W_K = uC (Lemma 4.15), where beta^W_K = eps_F^(1 - tau).
+// Returns uR, uC, gamma, the Theorem A unit eps and the data record of
+// ThmAUnit.
+function ThmBUnits(K, beta, SigmaQ : prec := 50)
+  error if #SigmaQ lt 2, "Theorem B needs S above at least two rational primes";
+  eps, data := ThmAUnit(K, beta, SigmaQ : prec := prec);
+  act := data`act;
+  c := data`c;
+  tau := data`tau;
+  iota := data`iota;
+  G := data`G;
+  mG := data`mG;
+  D := DerivedSubgroup(G);
+  GLp := sub<G | D, c>;
+  OK := Integers(K);
+
+  // uC and gamma
+  epsF := data`epsF;
+  NKp := func<x | x*act(c, x)>;
+  uC := NKp(epsF)^3 / &*[act(g, epsF) : g in GLp];
+  assert &*[act(d, uC) : d in D] eq 1;
+  bt := data`beta;
+  gamma := NKp(bt^2*act(tau, bt));
+  assert gamma^data`e eq uC;
+  assert act(c, uC) eq uC and IsUnit(OK!uC);
+
+  // uR: L^+ is the fixed field of <D, c>
+  Lp := OptimizedRepresentation(FixedField(K, [mG(g) : g in GLp]));
+  fL := Minimum(Conductor(AbelianExtension(Lp)));
+  f := fL*&*[Integers() | p : p in SigmaQ | fL mod p ne 0];
+  C<z> := CyclotomicField(f);
+  r0 := Roots(DefiningPolynomial(Lp), C)[1][1];
+  units := [a : a in [1..f-1] | GCD(a, f) eq 1];
+  // r0 is a polynomial in z; sigma_a fixes it iff it fixes L^+
+  H := [a : a in units | Evaluate(Polynomial(Eltseq(r0)), z^a) eq r0];
+  assert #H*Degree(Lp) eq #units;
+  e0 := &*[1 - z^a : a in H];
+  CC := ComplexField(prec);
+  std := &*[1 - Exp(2*Pi(CC)*CC.1*a/f) : a in H];
+  m := MinimalPolynomial(e0);
+  cands := [r[1] : r in Roots(ChangeRing(m, K))];
+  uRs := [x : x in cands | Abs(iota(x) - std) lt 10^-20];
+  assert #uRs eq 1;
+  uR := uRs[1];
+  assert IsUnit(OK!uR) and &and[act(g, uR) eq uR : g in GLp];
+  return uR, uC, gamma, eps, data;
 end function;
