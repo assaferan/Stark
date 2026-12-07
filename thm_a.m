@@ -8,8 +8,8 @@
 // at least two primes. S, S_F and S_Q are the places of k, F and Q above
 // SigmaQ and infinity, F the quadratic resolvent of k.
 //
-// Only the case F in K is implemented, which is Theorem 3.4 with k_0 = Q;
-// the descent of Lemma 3.5 (needed when F is not in K) is not.
+// ThmAUnit handles the case F in K, which is Theorem 3.4 with k_0 = Q.
+// ThmAUnitDescent below handles F not in K by the descent of Lemma 3.5.
 //
 // Notation: for x in K and a = sum n_g g in Z[Gal(K/k)], x^a is
 // prod g(x)^n_g; group ring elements are lists of <g, n_g>.
@@ -66,7 +66,7 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
 
   // the quadratic resolvent F = Q(sqrt(disc k)), which must lie in K
   F := QuadraticField(dk);
-  error if not IsSubfield(F, K), "F is not in K: the descent of Lemma 3.5 is not implemented";
+  error if not IsSubfield(F, K), "F is not in K: use ThmAUnitDescent";
   Krel := RelativeField(F, K);
   rF := K!(Krel!F.1);
   Gk := [g : g in G | act(g, beta) eq beta];
