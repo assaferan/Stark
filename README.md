@@ -41,6 +41,8 @@ that version.
 - `test_thm_a_descent.m`, `test_lemma_3_10.m`: Theorem A units after the
   descent, and for K/Q ramified at one prime (Lemma 3.10), checked against
   Magma's Hecke L-series for every character of Gal(K/k).
+- `test_thm_b.m`: the Theorem B units, checked against L''_S(0, chi), in
+  Dasgupta's example and for K = kF (where L^+ = Q and uR = 1).
 - `table_hilbert_cyclotomic.m`: the Theorem A and Theorem B units for the
   28 complex cubic fields k of class number 3 with |d_k| <= 4300 whose
   Hilbert class field is cyclotomic over k, with K = H_k F of degree 18,
@@ -59,6 +61,7 @@ magma -b test_bcg.m < /dev/null        # about 1 s
 magma -b test_thm_a.m < /dev/null         # about 30 s
 magma -b test_thm_a_descent.m < /dev/null  # about 25 s
 magma -b test_lemma_3_10.m < /dev/null     # about 6 min
+magma -b test_thm_b.m < /dev/null          # about 11 s
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 
 pip install python-flint

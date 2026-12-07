@@ -321,23 +321,31 @@ function ThmBUnits(K, beta, SigmaQ : prec := 50)
   assert act(c, uC) eq uC and IsUnit(OK!uC);
 
   // uR: L^+ is the fixed field of <D, c>
-  Lp := OptimizedRepresentation(FixedField(K, [mG(g) : g in GLp]));
-  fL := Minimum(Conductor(AbelianExtension(Lp)));
-  f := fL*&*[Integers() | p : p in SigmaQ | fL mod p ne 0];
-  C<z> := CyclotomicField(f);
-  r0 := Roots(DefiningPolynomial(Lp), C)[1][1];
-  units := [a : a in [1..f-1] | GCD(a, f) eq 1];
-  // r0 is a polynomial in z; sigma_a fixes it iff it fixes L^+
-  H := [a : a in units | Evaluate(Polynomial(Eltseq(r0)), z^a) eq r0];
-  assert #H*Degree(Lp) eq #units;
-  e0 := &*[1 - z^a : a in H];
-  CC := ComplexField(prec);
-  std := &*[1 - Exp(2*Pi(CC)*CC.1*a/f) : a in H];
-  m := MinimalPolynomial(e0);
-  cands := [r[1] : r in Roots(ChangeRing(m, K))];
-  uRs := [x : x in cands | Abs(iota(x) - std) lt 10^-20];
-  assert #uRs eq 1;
-  uR := uRs[1];
+  Lp := FixedField(K, [mG(g) : g in GLp]);
+  if Type(Lp) eq FldRat or Degree(Lp) eq 1 then
+    // L^+ = Q (e.g. K = kF): f is the product of the primes in SigmaQ, not
+    // a prime power, and uR = prod_{a in (Z/f)^*} (1 - zeta_f^a) =
+    // Phi_f(1) = 1
+    uR := K!1;
+  else
+    Lp := OptimizedRepresentation(Lp);
+    fL := Minimum(Conductor(AbelianExtension(Lp)));
+    f := fL*&*[Integers() | p : p in SigmaQ | fL mod p ne 0];
+    C<z> := CyclotomicField(f);
+    r0 := Roots(DefiningPolynomial(Lp), C)[1][1];
+    units := [a : a in [1..f-1] | GCD(a, f) eq 1];
+    // r0 is a polynomial in z; sigma_a fixes it iff it fixes L^+
+    H := [a : a in units | Evaluate(Polynomial(Eltseq(r0)), z^a) eq r0];
+    assert #H*Degree(Lp) eq #units;
+    e0 := &*[1 - z^a : a in H];
+    CC := ComplexField(prec);
+    std := &*[1 - Exp(2*Pi(CC)*CC.1*a/f) : a in H];
+    m := MinimalPolynomial(e0);
+    cands := [r[1] : r in Roots(ChangeRing(m, K))];
+    uRs := [x : x in cands | Abs(iota(x) - std) lt 10^-20];
+    assert #uRs eq 1;
+    uR := uRs[1];
+  end if;
   assert IsUnit(OK!uR) and &and[act(g, uR) eq uR : g in GLp];
   return uR, uC, gamma, eps, data;
 end function;

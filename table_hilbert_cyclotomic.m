@@ -17,7 +17,8 @@
 // (K/k, S, w) and the units uR, uC of Theorem B for (K^+/k, S), checks them
 // against Magma's Hecke L-series (HeckeCheck, HeckeCheckRankTwo), and
 // prints: the DTvW number, d_k, the polynomial of k, the conductor of L,
-// the primes under S, the minimal polynomial of eps over k, iota(eps) for
+// the primes under S, the characteristic polynomial of eps for K/k (the
+// minimal polynomial over k when K = k(eps), (y - 1)^6 when eps = 1), iota(eps) for
 // the embedding iota defining w, the largest |L'_S(0, chi)| and the error,
 // the minimal polynomial of uR, the degree of uC, the largest
 // |L''_S(0, chi)| and the error, and the time. Lines starting with # report
@@ -75,8 +76,9 @@ procedure RunField(entry)
   worst, biggest := HeckeCheck(K, embk, eps, iota, act, Gk, SigmaQ, N);
   printf "# %o: rank 1 checked, %o s\n", num, Cputime(T0);
   worst2, biggest2 := HeckeCheckRankTwo(K, embk, uR, uC, iota, act, Gk, data`c, SigmaQ, N);
-  // the minimal polynomial of eps over k; K = k(eps) unless a finite place
-  // of S splits completely in K/k (Corollary 3.11, Remark 3.12)
+  // the characteristic polynomial of eps for K/k: its minimal polynomial
+  // over k when K = k(eps), which holds unless a finite place of S splits
+  // completely in K/k (Corollary 3.11, Remark 3.12)
   _<X> := PolynomialRing(K);
   P := &*[X - act(s, eps) : s in Gk];
   _<y> := PolynomialRing(k);
