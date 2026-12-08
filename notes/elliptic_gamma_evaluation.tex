@@ -492,24 +492,28 @@ $0.15$ ($n=6$, where $\binom63=20$) pins down $P^*$. The roots of $P$ are then $
 u'$, and everything after the recognition (the power
 $r^{W}=\epsilon^{\Nm\fa-1}$ and DTvW's $g(\epsilon_0)=0$) is already exact.
 For $d_k=-931$ and $-1083$ this would prove: \emph{if Conjecture~5.2 holds
-for $\ff=\mathfrak p_2^2$, then $u'$ is DTvW's $\epsilon_0$, up to sign and
-conjugation.}
+for $\ff=\mathfrak p_2^2$, then $u'^2=\epsilon_0^{\Nm\fa-1}$, with $\epsilon_0$
+DTvW's unit, up to sign and $\mathrm{Gal}(K/\Q)$.} So $u'$ itself is
+$\pm\epsilon_0^{20}$ for $\Nm\fa=41$ and $\pm\epsilon_0^{5}$ for $\Nm\fa=11$,
+not $\epsilon_0$.
 
 What the enclosure needs, step by step:
 \begin{itemize}
 \item \emph{Leaves.} For $0<\Img z<\Img(\tau_1+\tau_2)$ put
   $\rho=\max(|e(z)|,|e(\tau_1+\tau_2-z)|)<1$. Since $|1-p^m|\ge1-|p|$, the
-  terms of $\sum_m(x^m-(p_1p_2/x)^m)/(m(1-p_1^m)(1-p_2^m))$ beyond $M$ add
+  terms of $\sum_m(X^m-(p_1p_2/X)^m)/(m(1-p_1^m)(1-p_2^m))$ beyond $M$ add
   at most $2\rho^{M+1}/\bigl((M+1)(1-\rho)(1-|p_1|)(1-|p_2|)\bigr)$. The
-  same geometric bound covers the truncated $\theta_0$ products. Leaves have
-  cost at most $20$, so $1-|p_i|$ is not small there.
+  same geometric bound covers the truncated $\theta_0$ products. The reduction
+  does not bound the cost of a leaf (it stops at $27$ for $d_k=-588$), so
+  the enclosure must compute $1-|p_i|$ at each leaf rather than assume a
+  bound.
 \item \emph{Reduction.} The cocycle identity (Proposition~\ref{prop:cocycle})
   and the $\theta_0$ shifts are exact, so the recursion adds only rounding.
   The choices of $c$ and of $\lambda$ may stay floating point; what must be
   checked rigorously is that $x\in U_c$ at each step, an inequality
   $\langle c,\nu\rangle>0$ between algebraic numbers.
 \item \emph{Inputs.} The parameters $x(\alpha)/x(\gamma)$ and so on are
-  algebraic: enclose the root of $t$ once and evaluate in ball arithmetic.
+  algebraic: enclose the generator of $k$ once and evaluate in ball arithmetic.
   The cancellation that the recursion causes (first arguments with
   $|\Img z|$ up to about $13$, Section~\ref{sec:fv}) appears as wide balls
   and is paid for by working precision, not by new estimates.
