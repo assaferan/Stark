@@ -370,3 +370,64 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   end for;
   return val, lambda/q;
 end function;
+
+// The element t of O_k with x(t) = c, for the complex embedding x given by
+// the root xk: two real equations for the three coordinates of t in an
+// integral basis, solved by LLL with the equations scaled by 10^digits.
+// Returns false if no lattice vector has the right shape; otherwise also
+// returns |x(t) - c|, which the caller should check.
+function RecogniseInOk(c, Ok, xk : digits := 0)
+  CC := Parent(xk);
+  if digits eq 0 then digits := Precision(CC) - 8; end if;
+  S := 10^digits;
+  W := Ceiling(S^(1/3));
+  B := Basis(Ok);
+  vs := [Evaluate(Polynomial(Eltseq(NumberField(Ok)!b)), xk) : b in B];
+  rows := [];
+  for i in [1..3] do
+    r := [0, 0, 0, 0, Round(S*Real(vs[i])), Round(S*Im(vs[i]))];
+    r[i] := 1;
+    Append(~rows, r);
+  end for;
+  Append(~rows, [0, 0, 0, W, -Round(S*Real(c)), -Round(S*Im(c))]);
+  L := LLL(Matrix(Integers(), rows));
+  for i in [1..4] do
+    if Abs(L[i][4]) eq W then
+      sg := L[i][4] div W;
+      n := [sg*L[i][j] : j in [1..3]];
+      return true, NumberField(Ok)!(&+[n[j]*B[j] : j in [1..3]]),
+        Abs(&+[n[j]*vs[j] : j in [1..3]] - c);
+    end if;
+  end for;
+  return false, _, _;
+end function;
+
+// BCG's conjecture predicts that the values Gamma_a(f b^-1), b over
+// Cl_k^+(f), are iota of the conjugates over k of one unit of k(f). This
+// returns the polynomial P over O_k with x(P) = prod_b (X - Gamma_a(f b^-1)),
+// recognised from the complex embedding alone, and the largest residual
+// (false if some coefficient is not recognised). It does not need K = k(f)
+// to be cyclotomic over k.
+function GammaCharPoly(f, aa, xk, xR)
+  Ok := Order(f);
+  R, mR := RayClassGroup(f, [1]);
+  bs := [1*Ok]; seen := {R!0}; p := 1;
+  while #seen lt #R do
+    p := NextPrime(p);
+    for P in Factorization(p*Ok) do
+      if GCD(Norm(P[1]), Norm(f)) eq 1 and not (P[1] @@ mR) in seen then
+        Include(~seen, P[1] @@ mR); Append(~bs, P[1]);
+      end if;
+    end for;
+  end while;
+  CC := Parent(xk);
+  gs := [EllipticGammaValue(f, b, aa, xk, xR) : b in bs];
+  Pc := &*[PolynomialRing(CC).1 - g : g in gs];
+  cs := []; worst := 0;
+  for c in Coefficients(Pc) do
+    ok, t, err := RecogniseInOk(c, Ok, xk);
+    if not ok then return false, _, _; end if;
+    Append(~cs, t); worst := Max(worst, err);
+  end for;
+  return true, PolynomialRing(NumberField(Ok))!cs, worst;
+end function;
