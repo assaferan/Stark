@@ -353,9 +353,9 @@ Our search found $75$ moduli satisfying the hypotheses above with
 $|d_k|\le1500$, $1<[K:k]\le12$, and $\ff$ the product of the primes above two
 or three rational primes, at most one of them squared. Only nine have
 $|\log x_\R(\eta)|\le5$, which is where direct evaluation is practical. The
-last three rows need the reduction of Section~\ref{sec:fv} (the smallest
-$\Img\tau$ for $d_k=-135$ was $3\cdot10^{-5}$) and the choice of $\lambda$
-below.
+rows for $d_k=-324$ with $[K:k]=4$, $-135$, $-675$ and $-44$ need the
+reduction of Section~\ref{sec:fv} (the smallest $\Img\tau$ for $d_k=-135$
+was $3\cdot10^{-5}$) and the choice of $\lambda$ below.
 
 \subsection*{Choosing $\lambda$}
 The number of factors in Definition~5.1 is the index
@@ -377,21 +377,26 @@ a minute.
 
 \subsection*{Varying $\fa$}
 For four of the moduli above ($d_k=-108,-216,-324$ with $[K:k]=2$, and
-$d_k=-200$ with $[K:k]=4$) we took five ideals $\fa$ each, of norms up to
-$31$ and covering every class of $\mathrm{Cl}_k^+(\ff)$. The single-$\xi$
+$d_k=-200$ with $[K:k]=4$) we took five ideals $\fa$ each, of distinct prime norms
+up to $31$, covering every class of $\mathrm{Cl}_k^+(\ff)$. The single-$\xi$
 condition holds for all $20$, to $7\cdot10^{-28}$ or better (the error grows
 with $\Nm\fa$ at $40$ digits).
 
 The units $u'_\fa=\xi_\fa u_\fa$ also satisfy
 $u_\fa'^{\,\Nm\fc-\sigma_\fc}=u_\fc'^{\,\Nm\fa-\sigma_\fa}$ exactly in $K$, for
-all $40$ pairs. This is not further evidence. Zhang writes
+all $40$ pairs. Since $\Nm\fa\ne\Nm\fc$ in every pair, this is not further
+evidence. Zhang writes
 $\Gamma_{\fa,h}(\sL)=G_h(\fa^{-1}\sL)/G_h(\sL)^{\Nm\fa}$ with
 $G_h(M)=\Gamma_{a,b}(x(h),x;M)$, which depends on $\fa$ only through $h$.
-By \cite[Proposition~5.3]{Zhang} we may use one $h$ admissible for both
-$\fa$ and $\fc$ (it exists by the Chinese remainder theorem, the conditions
-being at $\fa$ and at $\fc$). Then
-$\Gamma_\fa(\sL)^{\Nm\fc}/\Gamma_\fa(\fc^{-1}\sL)$ is symmetric in $\fa$ and
-$\fc$, so the relation follows from Proposition~5.7 for $\fa$ and for $\fc$.
+When $\Nm\fa\ne\Nm\fc$, \cite[Proposition~5.3]{Zhang} lets us use one $h$
+admissible for both $\fa$ and $\fc$ (it exists by the Chinese remainder
+theorem, the conditions being at the primes above $\Nm\fa$ and above
+$\Nm\fc$). Then $\Gamma_\fa(\sL)^{\Nm\fc}/\Gamma_\fa(\fc^{-1}\sL)$ is
+symmetric in $\fa$ and $\fc$, so the relation follows from Proposition~5.7
+for $\fa$ and for $\fc$. When $\fa\ne\fc$ have the same norm $p$, no $h$ is
+admissible for both: $\lambda/p$ would lie in
+$\fa^{-1}\sL\cap\fc^{-1}\sL=\sL$. For such pairs, which we did not test, the
+relation is not formal by this argument.
 
 \section{Beyond cyclotomic extensions}
 
