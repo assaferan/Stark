@@ -86,8 +86,8 @@ end function;
 // For (a, b), gamma = a x b, alpha and beta in Z^3 with a(alpha) = b(beta) = 1,
 // b(alpha) = a(beta) = 0, and by BCG (2.7)
 //   Gamma_{a,b}(w, x) = Gamma(w/x(gamma), x(alpha)/x(gamma), x(beta)/x(gamma)),
-// whose parameters have imaginary parts -<a, nu>/|x(gamma)|^2 and
-// <b, nu>/|x(gamma)|^2. Evaluating it costs about
+// whose parameters have imaginary parts -<b, nu>/|x(gamma)|^2 and
+// <a, nu>/|x(gamma)|^2 (since alpha x gamma = -b and beta x gamma = a). Evaluating it costs about
 //   |x(a x b)|^2 / min(<a, nu>, <b, nu>).
 // For a unimodular triple (a, b, c) with x in U_a, U_b, U_c, with
 // (u1, u2, u3) the basis dual to (a, b, c), t = x(u1)/x(u3), s = x(u2)/x(u3),
@@ -239,11 +239,17 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   // (when Im tau1 <= 0 or Im tau2 <= 0, the list is empty: the other sign is
   // the right one) and the number of factors.
   pieceData := function(av, bv, gvec, h, count)
-    // alpha in ker b, beta in ker a
-    kb := Basis(Kernel(Transpose(Matrix(Integers(), 1, 3, Eltseq(bv)))));
-    ka := Basis(Kernel(Transpose(Matrix(Integers(), 1, 3, Eltseq(av)))));
-    al := [v : v in kb | apply(av, v) ne 0][1];
-    be := [v : v in ka | apply(bv, v) ne 0][1];
+    // alpha in ker b with a(alpha) > 0 as small as possible, and likewise
+    // beta in ker a, so that the index [Lat : Z alpha + Z beta + Z gamma],
+    // the number of factors, is as small as possible (it is 1 when (a, b)
+    // is a basis of the forms vanishing on gamma)
+    minimal := function(kv, f)
+      v1, v2 := Explode(kv);
+      _, u1, u2 := XGCD(apply(f, v1), apply(f, v2));
+      return u1*v1 + u2*v2;
+    end function;
+    al := minimal(Basis(Kernel(Transpose(Matrix(Integers(), 1, 3, Eltseq(bv))))), av);
+    be := minimal(Basis(Kernel(Transpose(Matrix(Integers(), 1, 3, Eltseq(av))))), bv);
     if apply(av, al) lt 0 then al := -al; end if;
     if apply(bv, be) lt 0 then be := -be; end if;
     gv := gvec;
@@ -333,7 +339,7 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   // LogEllipticGamma, a factor costs about 1 + log(1/min(Im t1, Im t2))
   cost := func<ts | &+[1 + Log(1/Min(Im(t[1]), Im(t[2]))) : t in ts]>;
 
-  // Gamma_{a,h} does not depend on h (Proposition 5.4): use the admissible
+  // Gamma_{a,h} does not depend on h (Proposition 5.3): use the admissible
   // lambda in the box of the given radius around lambda0 that is cheapest to
   // evaluate, unless one is given. Counting is cheap, but the number of
   // factors varies a lot (from 11 to 8349 over the classes for d_k = -135,
