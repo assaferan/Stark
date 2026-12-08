@@ -50,6 +50,10 @@ that version.
   of Dummit-Tangedal-van Wamelen's fields, where K = H_k(sqrt -eta) is a ray
   class field, the Gamma values are recognised (`GammaCharPoly`) as the
   conjugates of a unit of K of absolute value 1 at the real place.
+- `test_dtvw_stark.m`: the Stark units of Dummit-Tangedal-van Wamelen for
+  d_k = -931 and -1083 recovered from the Gamma values: eps^(N(a)-1) = r^W
+  exactly in K, Stark's formula for every character against the Hecke
+  L-series (`HeckeCheck` with `SPrimes`), and agreement with DTvW's table.
 - `test_elliptic_gamma.m`: BCG's values for Dasgupta's example, the
   Felder-Varchenko identity and its SL_3(Z) cocycle form, the reduction
   against direct evaluation, and Proposition 5.7 (a single xi) for one field.
@@ -74,6 +78,7 @@ magma -b test_lemma_3_10.m < /dev/null     # about 6 min
 magma -b test_thm_b.m < /dev/null          # about 11 s
 magma -b test_elliptic_gamma.m < /dev/null # about 8 s
 magma -b test_bcg_dtvw.m < /dev/null       # about 4 s
+magma -b test_dtvw_stark.m < /dev/null     # about 11 s
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 
 pip install python-flint
