@@ -10,14 +10,18 @@
 // u'^W = eps^(N(a) - 1). We recognise the polynomial prod_b (X - Gamma_a(f b^-1))
 // over O_k (GammaCharPoly), take its root r in K with iota(r) = Gamma_a(f),
 // and check exactly in K that r^W is an (N(a) - 1)-th power, eps. Then:
-//   - eps satisfies Stark's formula L'_S(0, chi) = -(1/W) sum_sigma chi(sigma) log|sigma(eps)|_w
-//     for every character of Gal(K/k), against Magma's Hecke L-series;
-//   - a conjugate of eps is DTvW's tabulated z, to the 6 digits printed;
-//   - DTvW's h(x) = x^3 + b1 x^2 + (c1 - 3) x + (d1 - 2 b1), from the
-//     characteristic polynomial x^6 + b1 x^5 + c1 x^4 + d1 x^3 + ... of eps
-//     over k, defines the Hilbert class field H_k (their Section 6).
-// The Gamma values are numerical; everything after the recognition is exact
-// or an L-series computation.
+//   - exactly: a conjugate of +-eps is a root of DTvW's
+//     g(x) = x^3 - B x^2 + tau(B) D x - D over M = k(beta), beta^2 = -eta,
+//     with D, B, eta from their table (Section 7), so eps is their Stark
+//     unit eps0 up to sign and Gal(K/Q);
+//   - exactly: DTvW's h(x) = x^3 + b1 x^2 + (c1 - 3) x + (d1 - 2 b1), from
+//     the characteristic polynomial x^6 + b1 x^5 + c1 x^4 + d1 x^3 + ... of
+//     eps over k, defines the Hilbert class field H_k (their Section 6);
+//   - numerically: eps satisfies Stark's formula
+//     L'_S(0, chi) = -(1/W) sum_sigma chi(sigma) log|sigma(eps)|_w for every
+//     character of Gal(K/k), against Magma's Hecke L-series at 30 digits,
+//     and a conjugate of eps is DTvW's tabulated z to the 6 digits printed.
+// Only the recognition uses the Gamma values numerically.
 
 import "elliptic_gamma.m" : GammaCharPoly, EllipticGammaValue;
 import "check_hecke.m" : HeckeCheck;
@@ -25,10 +29,16 @@ SetColumns(0);
 _<x> := PolynomialRing(Rationals());
 CC := ComplexField(70);   // Gamma_a(f) for N(a) = 41 loses about 26 digits
 
-// the fields, with DTvW's z (their table of Section 7)
-for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1>,
-          <x^3 - x^2 - 6*x - 12, CC!0.176504 + 0.0380955*CC.1>] do
-  t, z := Explode(d);
+// the fields, with DTvW's z, eta (in gamma = k.1), D and B (in beta)
+// from their table of Section 7
+_<g> := PolynomialRing(Rationals());
+_<b> := PolynomialRing(Rationals());
+for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1, g - 1,
+           (b^5 + b^4 + b^2 + 5*b)/2, (-b^5 + 3*b^3 + b^2 - 6*b + 1)/2>,
+          <x^3 - x^2 - 6*x - 12, CC!0.176504 + 0.0380955*CC.1, (g^2 + 3*g + 4)/2,
+           (4*b^5 + 3*b^4 + 57*b^3 + 42*b^2 + 23*b + 3)/6,
+           (-7*b^5 + b^4 - 96*b^3 + 15*b^2 + 13*b + 14)/6>] do
+  t, z, etaD, Dp, Bp := Explode(d);
   k := NumberField(t); Ok := Integers(k);
   rts := Roots(t, CC);
   xk := [r[1] : r in rts | Im(r[1]) gt 10^-30][1];
@@ -92,7 +102,15 @@ for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1>,
   hx := Polynomial([k | c[4] - 2*c[6], c[5] - 3, c[6], 1]);
   assert IsIrreducible(hx) and IsIsomorphic(AbsoluteField(ext<k | hx>), AbsoluteField(H));
 
-  printf "d_k = %o, N(a) = %o: eps^(N(a)-1) = r^%o exactly; L'_S(0, chi) to %o over %o characters; DTvW's z to %o; h(x) defines H_k\n",
+  // DTvW's g: either root beta of X^2 + eta will do (the other gives
+  // tau(g), and g tau(g) is the characteristic polynomial over k)
+  beta := Roots(Polynomial([Evaluate(etaD, embk(k.1)), 0, 1]))[1][1];
+  DK := Evaluate(Dp, beta);
+  gK := Polynomial([-DK, Evaluate(Bp, -beta)*DK, -Evaluate(Bp, beta), 1]);
+  hits := #[s : s in G, sg in [1, -1] | Evaluate(gK, sg*act(s, eps)) eq 0];
+  assert hits eq 3;
+
+  printf "d_k = %o, N(a) = %o: eps^(N(a)-1) = r^%o and g(eps0) = 0 exactly; h(x) defines H_k; L'_S(0, chi) to %o over %o characters; DTvW's z to %o\n",
     Discriminant(Ok), Na, W, ChangePrecision(worst, 3), nchi, ChangePrecision(dz, 3);
 end for;
 print "The Gamma values give Dummit-Tangedal-van Wamelen's Stark units";

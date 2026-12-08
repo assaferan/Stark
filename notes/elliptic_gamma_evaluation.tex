@@ -436,6 +436,10 @@ polynomial with $x(r)=\Gamma_\fa(\ff)$. In both cases $W_K=2$, $r^2$ is an
 exact $(\Nm\fa-1)$-th power in $K$, and its root $\epsilon$ is a unit, unique
 up to sign. Then:
 \begin{itemize}
+\item exactly in $K$, a conjugate of $\pm\epsilon$ is a root of
+  $g(X)=X^3-BX^2+\tau(B)DX-D$ over $M=k(\beta)$, $\beta^2=-\eta$, with $\eta$,
+  $D$ and $B$ from the table of \cite[Section~7]{DTvW}. So $\epsilon$ is
+  their Stark unit $\epsilon_0$, up to sign and $\mathrm{Gal}(K/\Q)$;
 \item $\epsilon$ satisfies Stark's formula
   $L_S'(0,\chi)=-\frac1{W_K}\sum_\sigma\chi(\sigma)\log|\sigma\epsilon|_w$
   for all six characters of $\mathrm{Gal}(K/k)$, to $4\cdot10^{-29}$ against
@@ -447,7 +451,9 @@ up to sign. Then:
   $X^3+b_1X^2+(c_1-3)X+(d_1-2b_1)$ defines $H_k$, as in
   \cite[Section~6]{DTvW}.
 \end{itemize}
-Only the recognition step is numerical. Its residual is
+The first and last items are exact. The middle two are numerical: the
+$L$-series at $30$ digits, and $z$ at the six digits printed. Only the recognition uses the $\Gamma$
+values numerically. Its residual is
 $1.9\cdot10^{-44}$ at $70$ digits for $\Nm\fa=41$, where the power
 $\Gamma^{41}$ in Definition~5.1 costs about $26$ digits. At $40$ digits it
 is $2\cdot10^{-14}$. So the elliptic gamma function recovers the Stark units
