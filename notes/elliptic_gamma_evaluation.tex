@@ -287,6 +287,9 @@ $-108$ & $\mathfrak p_2\mathfrak p_3^2$ & $2$ & $5$ & $\zeta_6^3$ & $7.9\cdot10^
 $-108$ & $\mathfrak p_2^2\mathfrak p_3$ & $2$ & $5$ & $\zeta_6^3$ & $1.1\cdot10^{-36}$\\
 $-200$ & primes above $2,5$ & $4$ & $7$ & $\zeta_{10}^3$ & $5.3\cdot10^{-35}$\\
 $-324$ & $\mathfrak p_2\mathfrak p_2'\mathfrak p_3$ & $2$ & $7$ & $\zeta_6^2$ & $8.5\cdot10^{-35}$\\
+$-324$ & norm $24$ & $4$ & $7$ & $\zeta_{12}^5$ & $1.6\cdot10^{-32}$\\
+$-135$ & norm $75$ & $8$ & $7$ & $\zeta_{30}^{29}$ & $1.6\cdot10^{-30}$\\
+$-675$ & norm $15$ & $8$ & $11$ & $\zeta_{30}^{5}$ & $8.4\cdot10^{-33}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -295,8 +298,21 @@ Our search found $75$ moduli satisfying the hypotheses above with
 $|d_k|\le1500$, $1<[K:k]\le12$, and $\ff$ the product of the primes above two
 or three rational primes, at most one of them squared. Only nine have
 $|\log x_\R(\eta)|\le5$, which is where direct evaluation is practical. The
-reduction of Section~\ref{sec:fv} is meant to remove that restriction; runs
-on the fields with larger $\eta$ are in progress.
+last three rows need the reduction of Section~\ref{sec:fv} (the smallest
+$\Img\tau$ for $d_k=-135$ is $3\cdot10^{-5}$) and the choice of $\lambda$
+below.
+
+\subsection*{Choosing $\lambda$}
+The number of factors in Definition~5.1 is the index
+$[\sL:\Z\alpha+\Z\beta+\Z\gamma]$, which grows with the size of $\lambda$.
+We LLL-reduce a basis of $\sL=\ff\fb^{-1}$ for the embedding
+$t\mapsto(x_\R(t),x(t))$, move $\lambda_0$ to the nearest point of
+$\lambda_0+qN\sL$ to $0$, and search the box of radius $3$ in the reduced
+basis for the $\lambda$ minimising the number of factors times
+$1+\log(1/\min\Img\tau)$. For $d_k=-135$, $[K:k]=8$, this takes the largest
+class from at least $4\cdot10^{10}$ factors (searching around an unreduced
+$\lambda_0$) to $8349$, and the eight classes to between $11$ and $8349$.
+The whole case takes $30$ minutes, $18$ of them in Theorem~A.
 
 \begin{thebibliography}{9}
 \bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia,
