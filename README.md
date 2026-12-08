@@ -43,6 +43,12 @@ that version.
   Magma's Hecke L-series for every character of Gal(K/k).
 - `test_thm_b.m`: the Theorem B units, checked against L''_S(0, chi), in
   Dasgupta's example and for K = kF (where L^+ = Q and uR = 1).
+- `elliptic_gamma.m`: the elliptic gamma values Gamma_{a,h}(f b^-1) of
+  Bergeron-Charollois-Garcia (Definition 5.1); `notes/elliptic_gamma_evaluation.tex`
+  explains the method and its limits (fields with a large unit eta).
+- `test_elliptic_gamma.m`: BCG's values for Dasgupta's example, the
+  Felder-Varchenko identity and its SL_3(Z) cocycle form, the reduction
+  against direct evaluation, and Proposition 5.7 (a single xi) for one field.
 - `table_hilbert_cyclotomic.m`: the Theorem A and Theorem B units for the
   28 complex cubic fields k of class number 3 with |d_k| <= 4300 whose
   Hilbert class field is cyclotomic over k, with K = H_k F of degree 18,
@@ -62,6 +68,7 @@ magma -b test_thm_a.m < /dev/null         # about 30 s
 magma -b test_thm_a_descent.m < /dev/null  # about 25 s
 magma -b test_lemma_3_10.m < /dev/null     # about 6 min
 magma -b test_thm_b.m < /dev/null          # about 11 s
+magma -b test_elliptic_gamma.m < /dev/null # about 8 s
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 
 pip install python-flint
