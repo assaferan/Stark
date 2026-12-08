@@ -13,8 +13,9 @@
 // Numbering as in Zhang, arXiv:2611.33349.
 //
 // embk: k -> K the embedding of k; act, Gk: the action of Aut(K) and the
-// elements of Gal(K/k). Returns the largest error, the largest
-// |L'_S(0, chi)| and the number of characters.
+// elements of Gal(K/k). SPrimes, if given, replaces the finite places of S
+// by these primes of k (they must lie above SigmaQ). Returns the largest
+// error, the largest |L'_S(0, chi)| and the number of characters.
 
 import "thm_a.m" : FrobeniusAt;
 
@@ -71,12 +72,16 @@ function LSDerivative(chi, SP, r)
     &*([CC!1] cat [1 - CC!chip(P) : P in SP | Valuation(cond, P) eq 0]);
 end function;
 
-function HeckeCheck(K, embk, eps, iota, act, Gk, SigmaQ, N)
+function HeckeCheck(K, embk, eps, iota, act, Gk, SigmaQ, N : SPrimes := [])
   W := #TorsionUnitGroup(K);
   CC := ComplexField(30);
   logs := AssociativeArray();
   for s in Gk do logs[s] := 2*Log(Abs(iota(act(s, eps)))); end for;
   chis, val, SP := MatchCharacters(K, embk, act, Gk, SigmaQ, N);
+  if #SPrimes gt 0 then
+    assert &and[Minimum(P) in SigmaQ : P in SPrimes];
+    SP := SPrimes;
+  end if;
   worst := 0;
   biggest := 0;
   for chi in chis do
