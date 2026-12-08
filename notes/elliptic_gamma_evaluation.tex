@@ -344,6 +344,7 @@ $-324$ & $\mathfrak p_2\mathfrak p_2'\mathfrak p_3$ & $2$ & $7$ & $\zeta_6^2$ & 
 $-324$ & norm $24$ & $4$ & $7$ & $\zeta_{12}^5$ & $1.6\cdot10^{-32}$\\
 $-135$ & norm $75$ & $8$ & $7$ & $\zeta_{30}^{29}$ & $1.6\cdot10^{-30}$\\
 $-675$ & norm $15$ & $8$ & $11$ & $\zeta_{30}^{5}$ & $8.4\cdot10^{-33}$\\
+$-44$ & norm $242$ & $10$ & $7$ & $1$ & $4.8\cdot10^{-30}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -370,11 +371,62 @@ Choosing $\alpha$ and $\beta$ dual to $(a,b)$, with $a(\alpha)$ and
 $b(\beta)$ as small as possible, then brings every class to at most $11$
 factors, and most to $1$; the table rows above were computed before this
 change.
-The whole case takes $30$ minutes, $18$ of them in Theorem~A.
+The whole case takes $30$ minutes, $18$ of them in Theorem~A. For
+$d_k=-44$, $[K:k]=10$, Theorem~A takes $3.3$ hours and the ten values about
+a minute.
+
+\subsection*{Varying $\fa$}
+For four of the moduli above ($d_k=-108,-216,-324$ with $[K:k]=2$, and
+$d_k=-200$ with $[K:k]=4$) we took five ideals $\fa$ each, of norms up to
+$31$ and covering every class of $\mathrm{Cl}_k^+(\ff)$. The single-$\xi$
+condition holds for all $20$, to $7\cdot10^{-28}$ or better (the error grows
+with $\Nm\fa$ at $40$ digits).
+
+The units $u'_\fa=\xi_\fa u_\fa$ also satisfy
+$u_\fa'^{\,\Nm\fc-\sigma_\fc}=u_\fc'^{\,\Nm\fa-\sigma_\fa}$ exactly in $K$, for
+all $40$ pairs. This is not further evidence. Zhang writes
+$\Gamma_{\fa,h}(\sL)=G_h(\fa^{-1}\sL)/G_h(\sL)^{\Nm\fa}$ with
+$G_h(M)=\Gamma_{a,b}(x(h),x;M)$, which depends on $\fa$ only through $h$.
+By \cite[Proposition~5.3]{Zhang} we may use one $h$ admissible for both
+$\fa$ and $\fc$ (it exists by the Chinese remainder theorem, the conditions
+being at $\fa$ and at $\fc$). Then
+$\Gamma_\fa(\sL)^{\Nm\fc}/\Gamma_\fa(\fc^{-1}\sL)$ is symmetric in $\fa$ and
+$\fc$, so the relation follows from Proposition~5.7 for $\fa$ and for $\fc$.
+
+\section{Beyond cyclotomic extensions}
+
+The conjecture of \cite[Section~2.3]{BCG} (\cite[Conjecture~5.2]{Zhang})
+does not need $K=k(\ff)$ to be cyclotomic over $k$. It predicts that
+$\prod_{\fb}(X-\Gamma_\fa(\ff\fb^{-1}))$, over the classes of
+$\mathrm{Cl}_k^+(\ff)$, is the image under $x$ of the characteristic
+polynomial over $k$ of a unit of $K$. Its coefficients are then in
+$\mathcal O_k$, and \texttt{GammaCharPoly} recognises them from $x$ alone:
+two real equations for three integer coordinates, solved by LLL. On the
+cyclotomic modulus $d_k=-108$, $\ff=\mathfrak p_2\mathfrak p_3$, the
+recognised polynomial has a root $r\in K$ with
+$r^{W_K}=\epsilon^{\Nm\fa-\sigma_\fa}$ exactly, $\epsilon$ the Theorem~A
+unit.
+
+Dummit, Tangedal and van Wamelen \cite{DTvW} take $K=H_k(\sqrt{-\eta})$, with
+$\eta$ a fundamental unit positive at the real place. This $K/k$ is never
+cyclotomic, but for $5$ of their first $8$ fields
+($d_k=-648,-891,-931,-1083,-1176$) it is exactly the ray class field $k(\ff)$
+of its conductor. For $d_k=-931$ ($k=\Q(x^3-x^2+5x-6)$) and $d_k=-1083$
+($k=\Q(x^3-x^2-6x-12)$), with $\Nm\ff=4$, and two ideals $\fa$ each, the
+polynomial is recognised with residual at most $1.5\cdot10^{-29}$. In all
+four cases it is irreducible of degree $6$ with stem field
+$H_k(\sqrt{-\eta})$, its constant term is $1$, and its roots have absolute
+value $1$ under the real embedding of $k$, as
+\cite[Conjecture~5.2(ii)]{Zhang} predicts. This is numerical evidence for
+the conjecture in a case that Theorem~A does not reach. Comparing these
+units with the Stark units of \cite{DTvW} would need $\epsilon$ for $K/k$,
+which we have not computed.
 
 \begin{thebibliography}{9}
 \bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia,
   \emph{Elliptic units for complex cubic fields}, arXiv:2311.04110.
+\bibitem{DTvW} D.~S. Dummit, B.~A. Tangedal and P.~B. van Wamelen, \emph{Stark's
+conjecture over complex cubic number fields}, Math. Comp. \textbf{73} (2004).
 \bibitem{FHRZ} G.~Felder, A.~Henriques, C.~A.~Rossi, C.~Zhu,
   \emph{A gerbe for the elliptic gamma function}, Duke Math.\ J.\ 141 (2008).
 \bibitem{FV} G.~Felder, A.~Varchenko,
