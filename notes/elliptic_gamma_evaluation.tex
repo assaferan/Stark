@@ -10,6 +10,7 @@
 \newcommand{\C}{\mathbf{C}}
 \newcommand{\fa}{\mathfrak{a}}
 \newcommand{\fb}{\mathfrak{b}}
+\newcommand{\fc}{\mathfrak{c}}
 \newcommand{\ff}{\mathfrak{f}}
 \newcommand{\sL}{\mathcal{L}}
 \newcommand{\Nm}{\mathrm{N}}
@@ -458,6 +459,72 @@ $1.9\cdot10^{-44}$ at $70$ digits for $\Nm\fa=41$, where the power
 $\Gamma^{41}$ in Definition~5.1 costs about $26$ digits. At $40$ digits it
 is $2\cdot10^{-14}$. So the elliptic gamma function recovers the Stark units
 of \cite{DTvW}, which Theorem~A does not reach.
+
+\section{What a certified evaluation would give}
+
+Interval (ball) arithmetic can bound $|\Gamma_\fa(\ff\fb^{-1})-c|$, but no
+enclosure proves that $\Gamma_\fa(\ff\fb^{-1})$ equals an algebraic
+number: nothing proved so far says that it is algebraic. This is the
+difference from the elliptic units of \texttt{certify\_stark.py}, where CM
+theory proves algebraicity first. A certified evaluation therefore gives a
+conditional statement, and that statement needs very little precision.
+
+\begin{proposition}
+Let $n=[k(\ff):k]$ and suppose that Conjecture~5.2 of \cite{Zhang} holds
+for $\ff$, so that by its parts (i) and (iii)
+$P^*=\prod_\fb(X-\sigma_\fb u')\in\mathcal O_k[X]$ with
+$x(P^*)=\prod_\fb(X-\Gamma_\fa(\ff\fb^{-1}))$ and all roots of $x_\R(P^*)$
+of absolute value $1$ by part (ii). Let $P\in\mathcal O_k[X]$ be monic of degree $n$,
+with $|x_\R(c_j)|\le\binom nj$ for its coefficients $c_j$. If, for every
+$j$, the $j$-th coefficient of $\prod_\fb(X-\Gamma_\fa(\ff\fb^{-1}))$ lies in
+a disc about $x(c_j)$ of radius
+$\delta_j<\bigl(2\binom nj\bigr)^{-1/2}$, then $P=P^*$.
+\end{proposition}
+
+\begin{proof}
+The coefficients $c_j^*$ of $P^*$ satisfy $|x_\R(c_j^*)|\le\binom nj$, since
+the roots of $x_\R(P^*)$ have absolute value $1$. If $c_j\ne c_j^*$ then
+$t=c_j-c_j^*$ is a nonzero element of $\mathcal O_k$, so
+$1\le|\Nm t|=|x(t)|^2|x_\R(t)|<\delta_j^2\cdot 2\binom nj<1$, a contradiction.
+\end{proof}
+
+So, assuming the conjecture, an enclosure of each coefficient to radius
+$0.15$ ($n=6$, where $\binom63=20$) pins down $P^*$. The roots of $P$ are then $\sigma_\fb
+u'$, and everything after the recognition (the power
+$r^{W}=\epsilon^{\Nm\fa-1}$ and DTvW's $g(\epsilon_0)=0$) is already exact.
+For $d_k=-931$ and $-1083$ this would prove: \emph{if Conjecture~5.2 holds
+for $\ff=\mathfrak p_2^2$, then $u'^2=\epsilon_0^{\Nm\fa-1}$, with $\epsilon_0$
+DTvW's unit, up to sign and $\mathrm{Gal}(K/\Q)$.} So $u'$ itself is
+$\pm\epsilon_0^{20}$ for $\Nm\fa=41$ and $\pm\epsilon_0^{5}$ for $\Nm\fa=11$,
+not $\epsilon_0$.
+
+What the enclosure needs, step by step:
+\begin{itemize}
+\item \emph{Leaves.} For $0<\Img z<\Img(\tau_1+\tau_2)$ put
+  $\rho=\max(|e(z)|,|e(\tau_1+\tau_2-z)|)<1$. Since $|1-p^m|\ge1-|p|$, the
+  terms of $\sum_m(X^m-(p_1p_2/X)^m)/(m(1-p_1^m)(1-p_2^m))$ beyond $M$ add
+  at most $2\rho^{M+1}/\bigl((M+1)(1-\rho)(1-|p_1|)(1-|p_2|)\bigr)$. The
+  same geometric bound covers the truncated $\theta_0$ products. The reduction
+  does not bound the cost of a leaf (it stops at $27$ for $d_k=-588$), so
+  the enclosure must compute $1-|p_i|$ at each leaf rather than assume a
+  bound.
+\item \emph{Reduction.} The cocycle identity (Proposition~\ref{prop:cocycle})
+  and the $\theta_0$ shifts are exact, so the recursion adds only rounding.
+  The choices of $c$ and of $\lambda$ may stay floating point; what must be
+  checked rigorously is that $x\in U_c$ at each step, an inequality
+  $\langle c,\nu\rangle>0$ between algebraic numbers.
+\item \emph{Inputs.} The parameters $x(\alpha)/x(\gamma)$ and so on are
+  algebraic: enclose the generator of $k$ once and evaluate in ball arithmetic.
+  The cancellation that the recursion causes (first arguments with
+  $|\Img z|$ up to about $13$, Section~\ref{sec:fv}) appears as wide balls
+  and is paid for by working precision, not by new estimates.
+\item \emph{Implementation.} A port of \texttt{elliptic\_gamma.m}'s
+  evaluation (about $200$ lines) to Arb through python-flint, which
+  \texttt{certify\_stark.py} already uses, taking the reduction tree and
+  $\lambda$ from Magma.
+\end{itemize}
+The unconditional statement, $\Gamma_\fa(\ff)=\iota(u')$, is out of reach
+of any computation of this kind.
 
 \begin{thebibliography}{9}
 \bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia,
