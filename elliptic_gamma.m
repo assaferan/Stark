@@ -179,7 +179,8 @@ end function;
 // (coprime to 6 N(f), of odd prime norm) and the complex embedding x of k,
 // given as a root xk of DefiningPolynomial(k) in CC; xR is the real root.
 // Returns Gamma_{a,h}(Lat) and h.
-function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdivide := false)
+function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFactors := 10^5,
+  subdivide := false)
   k := NumberField(Order(f));
   CC := Parent(xk);
   Ok := Integers(k);
@@ -206,7 +207,8 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdiv
   end while;
   if Real(embR(eta)) gt 1 then eta := eta^-1; end if;
 
-  // The admissible lambda are lambda0 + q Na l, l in Lat, with lambda0 below.
+  // The admissible lambda are lambda0 + q Na l, l in Lat, with lambda0 below
+  // (reduced further once a reduced basis of Lat is known).
   La := Na * aa^-1 * Lat;
   mus := [k!t : t in Basis(La) | not ((k!t / Na) in Lat)];
   assert #mus gt 0;
@@ -218,6 +220,18 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdiv
   ofc := func<v | &+[v[i]*BL[i] : i in [1..3]]>;
   pt := func<t | [Real(embR(t)), Real(embC(t)), Im(embC(t))]>;
   Me := Matrix(Integers(), [Eltseq(Coords(eta^-1*t, BL)) : t in BL]);
+
+  // The number of factors grows with the size of lambda, so search near the
+  // smallest admissible lambda: take an LLL-reduced basis RB of Lat for the
+  // embedding t -> (xR(t), x(t)), and subtract from lambda0 the nearest
+  // element of q Na Lat (Babai rounding).
+  ptm := func<t | [Real(embR(t)), Real(embC(t)), Im(embC(t))]>;
+  sc := 10^20 / Max([Abs(c) : c in &cat[ptm(t) : t in BL]]);
+  _, T := LLL(Matrix(Integers(), [[Round(sc*c) : c in ptm(t)] : t in BL]));
+  RB := [&+[T[i][j]*BL[j] : j in [1..3]] : i in [1..3]];
+  PR := Matrix(RealField(CC), [ptm(q*Na*t) : t in RB]);
+  cr := Vector(RealField(CC), ptm(lambda0)) * PR^-1;
+  lambda0 -:= q*Na*&+[Round(cr[i])*RB[i] : i in [1..3]];
 
   // The factors of Definition 5.1 for the pair of linear forms (av, bv)
   // (vanishing on the line Q gvec) and h, as triples <z_delta, tau1, tau2>,
@@ -320,17 +334,24 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 1, subdiv
   cost := func<ts | &+[1 + Log(1/Min(Im(t[1]), Im(t[2]))) : t in ts]>;
 
   // Gamma_{a,h} does not depend on h (Proposition 5.4): use the admissible
-  // lambda that is cheapest to evaluate, unless one is given
+  // lambda in the box of the given radius around lambda0 that is cheapest to
+  // evaluate, unless one is given. Counting is cheap, but the number of
+  // factors varies a lot (from 11 to 8349 over the classes for d_k = -135,
+  // and up to 1e12 before lambda0 was reduced), so lambda with more than
+  // maxFactors factors are rejected before any list is built.
   if lambda eq 0 then
-    best := Infinity();
+    best := Infinity(); fewest := Infinity();
     for l in CartesianPower([-radius..radius], 3) do
-      lam := lambda0 + q*Na*ofc([l[1], l[2], l[3]]);
+      lam := lambda0 + q*Na*&+[l[i]*RB[i] : i in [1..3]];
       if lam/Na in Lat then continue; end if;
       ts, nz := setup(lam : count := true, subdivide := subdivide);
+      fewest := Min(fewest, nz);
+      if nz gt maxFactors then continue; end if;
       c := subdivide select cost(ts) else nz * cost(ts);
       vprintf User2: "lambda %o: %o pieces, %o factors, cost %o\n", lam, #ts, nz, RealField(5)!c;
       if c lt best then best := c; lambda := lam; end if;
     end for;
+    error if lambda eq 0, Sprintf("no admissible lambda with at most %o factors in radius %o (fewest %o)", maxFactors, radius, fewest);
   end if;
   zs := setup(lambda : subdivide := subdivide);
   vprintf User1: "%o factors, min Im tau %o\n", #zs, RealField(5)!Min([Min(Im(t[2]), Im(t[3])) : t in zs]);
