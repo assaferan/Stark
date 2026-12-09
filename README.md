@@ -28,9 +28,12 @@ that version.
 - `certify_dasgupta.m`: writes `certificates/dasgupta.json` for Dasgupta's
   example.
 - `certify_table.m`: writes `certificates/table_<n>.json` for the 28 fields
-  of `table_hilbert_cyclotomic.m` (n is DTvW's number). All 28 certify, so the
-  elliptic units behind every Theorem A and B unit in the table are exact,
-  given Stark's Lemmas 7 and 8.
+  of `table_hilbert_cyclotomic.m` (n is DTvW's number). All 28 certify: the
+  characteristic polynomial of Stark's elliptic units, from which every
+  Theorem A and B unit in the table is computed exactly, is exact by Stark's
+  Lemmas 7 and 8. As for Dasgupta's example, this is relative to the ray
+  classes and (u, v, theta) triples that Magma exports, which the
+  certificate does not re-derive.
 - `test_stark.m`: Stark units for small abelian extensions, checked against
   L'(0, chi) and Frobenius reciprocity. Needs
   [CHIMP](https://github.com/edgarcosta/CHIMP) next to this repository
