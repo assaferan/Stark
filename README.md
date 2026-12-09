@@ -86,6 +86,7 @@ magma -b test_thm_b.m < /dev/null          # about 11 s
 magma -b test_elliptic_gamma.m < /dev/null # about 8 s
 magma -b test_bcg_dtvw.m < /dev/null       # about 4 s
 magma -b test_dtvw_stark.m < /dev/null     # about 11 s
+magma -b slow:=1 test_dtvw_stark.m < /dev/null  # adds d_k = -891, about 3.5 h
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 
 pip install python-flint

@@ -407,8 +407,9 @@ end function;
 // returns the polynomial P over O_k with x(P) = prod_b (X - Gamma_a(f b^-1)),
 // recognised from the complex embedding alone, and the largest residual
 // (false if some coefficient is not recognised). It does not need K = k(f)
-// to be cyclotomic over k.
-function GammaCharPoly(f, aa, xk, xR)
+// to be cyclotomic over k. The options are passed to EllipticGammaValue
+// (subdivide := true for fields with a large unit eta).
+function GammaCharPoly(f, aa, xk, xR : radius := 3, subdivide := false)
   Ok := Order(f);
   R, mR := RayClassGroup(f, [1]);
   bs := [1*Ok]; seen := {R!0}; p := 1;
@@ -421,7 +422,7 @@ function GammaCharPoly(f, aa, xk, xR)
     end for;
   end while;
   CC := Parent(xk);
-  gs := [EllipticGammaValue(f, b, aa, xk, xR) : b in bs];
+  gs := [EllipticGammaValue(f, b, aa, xk, xR : radius := radius, subdivide := subdivide) : b in bs];
   Pc := &*[PolynomialRing(CC).1 - g : g in gs];
   cs := []; worst := 0;
   for c in Coefficients(Pc) do
