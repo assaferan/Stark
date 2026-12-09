@@ -2,9 +2,9 @@
 // units of Dummit-Tangedal-van Wamelen (Math. Comp. 73, 2004) for
 // extensions K = H_k(sqrt -eta) that are not cyclotomic over k, so that
 // Zhang's Theorem A (arXiv:2611.33349) does not reach them. Here K is the
-// ray class field k(f) of its conductor f = p^2 (p above 2: p2 for
-// d_k = -931, -1083, the inert p4 for d_k = -891), and S is the infinite
-// places of k and p.
+// ray class field k(f) of its conductor f = p^2, with p above 2: p2 for
+// d_k = -931, -1083, and for d_k = -891 the prime p4 of norm 4, where
+// 2 = p2 p4 and p2 is unramified in K. S is the infinite places of k and p.
 //
 // d_k = -931 and -1083 take seconds. d_k = -891 (N(a) = 17, a large
 // unit eta) takes about 3.5 hours; run it with  magma -b slow:=1 test_dtvw_stark.m
