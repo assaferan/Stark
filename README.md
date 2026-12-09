@@ -27,6 +27,10 @@ that version.
   python-flint) that the recognised characteristic polynomial is exact.
 - `certify_dasgupta.m`: writes `certificates/dasgupta.json` for Dasgupta's
   example.
+- `certify_table.m`: writes `certificates/table_<n>.json` for the 28 fields
+  of `table_hilbert_cyclotomic.m` (n is DTvW's number). All 28 certify, so the
+  elliptic units behind every Theorem A and B unit in the table are exact,
+  given Stark's Lemmas 7 and 8.
 - `test_stark.m`: Stark units for small abelian extensions, checked against
   L'(0, chi) and Frobenius reciprocity. Needs
   [CHIMP](https://github.com/edgarcosta/CHIMP) next to this repository
@@ -84,4 +88,6 @@ magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null
 python3 certify_stark.py certificates/dasgupta.json
+magma -b certify_table.m < /dev/null      # about 2 min
+for f in certificates/table_*.json; do python3 certify_stark.py $f; done
 ```
