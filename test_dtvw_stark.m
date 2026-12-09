@@ -1,9 +1,13 @@
 // The elliptic gamma values of Bergeron-Charollois-Garcia give the Stark
-// units of Dummit-Tangedal-van Wamelen (Math. Comp. 73, 2004) for two
+// units of Dummit-Tangedal-van Wamelen (Math. Comp. 73, 2004) for
 // extensions K = H_k(sqrt -eta) that are not cyclotomic over k, so that
 // Zhang's Theorem A (arXiv:2611.33349) does not reach them. Here K is the
-// ray class field k(f) of its conductor f = p2^2, and S is the infinite
-// places of k and p2.
+// ray class field k(f) of its conductor f = p^2 (p above 2: p2 for
+// d_k = -931, -1083, the inert p4 for d_k = -891), and S is the infinite
+// places of k and p.
+//
+// d_k = -931 and -1083 take seconds. d_k = -891 (N(a) = 17, a large
+// unit eta) takes about 3.5 hours; run it with  magma -b slow:=1 test_dtvw_stark.m
 //
 // For a prime a in the trivial class of Cl_k^+(f), BCG's conjecture
 // (Zhang, Conjecture 5.2) gives Gamma_a(f) = iota(u') with
@@ -26,6 +30,7 @@
 import "elliptic_gamma.m" : GammaCharPoly, EllipticGammaValue;
 import "check_hecke.m" : HeckeCheck;
 SetColumns(0);
+if not assigned slow then slow := "0"; end if;
 _<x> := PolynomialRing(Rationals());
 CC := ComplexField(70);   // Gamma_a(f) for N(a) = 41 loses about 26 digits
 
@@ -33,12 +38,17 @@ CC := ComplexField(70);   // Gamma_a(f) for N(a) = 41 loses about 26 digits
 // from their table of Section 7
 _<g> := PolynomialRing(Rationals());
 _<b> := PolynomialRing(Rationals());
-for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1, g - 1,
-           (b^5 + b^4 + b^2 + 5*b)/2, (-b^5 + 3*b^3 + b^2 - 6*b + 1)/2>,
-          <x^3 - x^2 - 6*x - 12, CC!0.176504 + 0.0380955*CC.1, (g^2 + 3*g + 4)/2,
-           (4*b^5 + 3*b^4 + 57*b^3 + 42*b^2 + 23*b + 3)/6,
-           (-7*b^5 + b^4 - 96*b^3 + 15*b^2 + 13*b + 14)/6>] do
-  t, z, etaD, Dp, Bp := Explode(d);
+fields := [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1, g - 1,
+            (b^5 + b^4 + b^2 + 5*b)/2, (-b^5 + 3*b^3 + b^2 - 6*b + 1)/2, false>,
+           <x^3 - x^2 - 6*x - 12, CC!0.176504 + 0.0380955*CC.1, (g^2 + 3*g + 4)/2,
+            (4*b^5 + 3*b^4 + 57*b^3 + 42*b^2 + 23*b + 3)/6,
+            (-7*b^5 + b^4 - 96*b^3 + 15*b^2 + 13*b + 14)/6, false>,
+           <x^3 + 6*x - 1, CC!0.0101587 - 0.158227*CC.1, g,
+            2*b^5 + 7*b^4 + 11*b^3 + 8*b^2 + 3*b + 2,
+            (-b^5 - b^4 + b^3 + 5*b^2 + 3*b - 1)/2, true>];
+for d in fields do
+  t, z, etaD, Dp, Bp, isslow := Explode(d);
+  if isslow and slow eq "0" then continue; end if;
   k := NumberField(t); Ok := Integers(k);
   rts := Roots(t, CC);
   xk := [r[1] : r in rts | Im(r[1]) gt 10^-30][1];
@@ -50,7 +60,8 @@ for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1, g - 1,
   H := HilbertClassField(k);
   f := Conductor(AbelianExtension(ext<k | y^2 + eta>) * AbelianExtension(H));
   R, mR := RayClassGroup(f, [1]);
-  assert #R eq 6 and #Factorization(f) eq 1 and Norm(Factorization(f)[1][1]) eq 2;
+  assert #R eq 6 and #Factorization(f) eq 1 and Factorization(f)[1][2] eq 2
+    and Norm(Factorization(f)[1][1]) in {2, 4};
   aa := [Q[1] : Q in &cat[Factorization(p*Ok) : p in PrimesUpTo(300) | GCD(p, 6*Norm(f)) eq 1]
          | IsPrime(Norm(Q[1])) and (Q[1] @@ mR) eq R!0][1];
   Na := Norm(aa);
@@ -90,7 +101,7 @@ for d in [<x^3 - x^2 + 5*x - 6, CC!0.352044 - 0.311576*CC.1, g - 1,
   assert ok and IsUnit(Integers(K)!eps);
 
   SP := [Q[1] : Q in Factorization(f)];
-  worst, biggest, nchi := HeckeCheck(K, embk, eps, iota, act, Gk, [2], Integers()!Norm(f) : SPrimes := SP);
+  worst, biggest, nchi := HeckeCheck(K, embk, eps, iota, act, Gk, PrimeDivisors(Norm(f)), Integers()!Norm(f) : SPrimes := SP);
   assert nchi eq 6 and worst lt 10^-20 and biggest gt 1;
 
   dz := Min([Abs(s*iota(act(g, eps)) - w) : g in Gk, w in [z, ComplexConjugate(z)], s in [1, -1]]);
