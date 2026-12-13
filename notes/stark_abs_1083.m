@@ -99,7 +99,15 @@ orbG := orbitsOf(Gk); wset := [o : o in orbG | #o eq 6][1];   // places above th
 lg := Matrix(RealField(prec), [[ (2*Log(Abs(Conjugates(u : Precision := prec)[pl[p]]))) : p in [1..9]] : u in basis]);
 // choose w with R_{chi^3}(lambda) > 0, the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k)
 Rchi3at := func<p | -(&+[ (-1)^j * (&+[ (ce*A^j)[i]*lg[i, p] : i in [1..r]]) : j in [0..5]])/W>;
-w := [p : p in wset | Rchi3at(p) gt 0][1];
+// DTvW's distinguished place: where eps_0 takes their printed value z (6 digits), up to conjugation.
+// Moving w by sigma^2 keeps the sign of R_{chi^3} but multiplies R_chi by a cube root of unity,
+// so the phase statement needs this place, not just any w with R_{chi^3} > 0.
+zD := ComplexField(prec)!(0.176504 + 0.0380955*ComplexField(prec).1);
+epsv := Conjugates(eps : Precision := prec);
+wD := [p : p in wset | Min(Abs(epsv[pl[p]] - zD), Abs(ComplexConjugate(epsv[pl[p]]) - zD)) lt 10^-5];
+assert #wD eq 1;
+w := wD[1];
+printf "DTvW's place w: R_chi3(lambda) > 0 there: %o (places with R_chi3 > 0: %o of 6)\n", Rchi3at(w) gt 0, #[p : p in wset | Rchi3at(p) gt 0];
 C6<z> := CyclotomicField(6);
 Rchi := function(Phi)
   s := C6!0; v := ce;
@@ -109,6 +117,9 @@ Rchi := function(Phi)
   end for;
   return -s/W;
 end function;
+// N_{K/k}(eps) = 1 and eps sigma^3(eps) = 1: both sides vanish for the trivial character and chi^{+-2}
+orbe := [eps]; for j in [1..5] do Append(~orbe, sig(orbe[#orbe])); end for;
+assert eps*orbe[4] eq 1 and &*orbe eq 1;
 Rchi3 := function(Phi)
   s := 0; v := ce;
   for j in [0..5] do s +:= (-1)^j * (&+[v[i]*Phi[i, w] : i in [1..r]]); v := v*A; end for;
@@ -135,7 +146,7 @@ hk := subdata[1][5]; hM := subdata[2][5]; hH := subdata[3][5];
 wk := subdata[1][6]; wM := subdata[2][6]; wH := subdata[3][6];
 printf "h: K %o, k %o, M %o, H %o; w: K %o, k %o, M %o, H %o\n", hK, hk, hM, hH, W, wk, wM, wH;
 printf "|L'(0,chi)|^2 / |R(chi)|^2 = %o (exact)\n", (hK*hk*wH*wM)/(hH*hM*W*wk) * Q0;
-printf "L'(0,chi^3) / R(chi^3) = %o (exact; sign fixed by the choice of w)\n", (hM*wk)/(hk*wM) * Q30;
+printf "L'(0,chi^3) / R(chi^3) = %o (exact, with its sign, at DTvW's place w)\n", (hM*wk)/(hk*wM) * Q30;
 // sanity: the true log map lies in S and gives the same Q
 printf "true log map: equation residual %o\n", Max([Abs(c) : c in Eltseq(Matrix(RealField(prec), A)*lg - Matrix(RealField(prec), [[lg[i, pi[p]] : p in [1..9]] : i in [1..r]]))]);
 quit;

@@ -92,7 +92,6 @@ beta := Roots(Polynomial([Evaluate(etaD, ekK(k.1)), 0, 1]))[1][1];
 DK := Evaluate(Dp, beta);
 gK := Polynomial([-DK, Evaluate(Bp, -beta)*DK, -Evaluate(Bp, beta), 1]);
 rts := Roots(gK);
-if #rts eq 0 then gK := Polynomial([-DK, Evaluate(Bp, beta)*DK, -Evaluate(Bp, -beta), 1]); rts := Roots(gK); end if;
 if #rts eq 0 then printf "#%o (d_k = %o): g has no root in K\n", num, dk; return; end if;
 eps := rts[1][1];
 if not IsUnit(OK!eps) then printf "#%o: root of g not a unit\n", num; return; end if;
@@ -101,6 +100,8 @@ orbG := orbitsOf(Gk); wset := [o : o in orbG | #o eq 6][1];   // places above th
 lg := Matrix(RealField(prec), [[ (2*Log(Abs(Conjugates(u : Precision := prec)[pl[p]]))) : p in [1..9]] : u in basis]);
 // choose w with R_{chi^3}(lambda) > 0, the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k)
 Rchi3at := func<p | -(&+[ (-1)^j * (&+[ (ce*A^j)[i]*lg[i, p] : i in [1..r]]) : j in [0..5]])/W>;
+// w is chosen with R_{chi^3}(lambda) > 0; this fixes w only up to sigma^2, which keeps the sign
+// of R_{chi^3} but multiplies R_chi by a cube root of unity (see the note).
 w := [p : p in wset | Rchi3at(p) gt 0][1];
 C6<z> := CyclotomicField(6);
 Rchi := function(Phi)
@@ -111,6 +112,9 @@ Rchi := function(Phi)
   end for;
   return -s/W;
 end function;
+// N_{K/k}(eps) = 1 and eps sigma^3(eps) = 1: both sides vanish for the trivial character and chi^{+-2}
+orbe := [eps]; for j in [1..5] do Append(~orbe, sig(orbe[#orbe])); end for;
+if eps*orbe[4] ne 1 or &*orbe ne 1 then printf "#%o: N(eps) or eps sigma^3(eps) is not 1\n", num; return; end if;
 Rchi3 := function(Phi)
   s := 0; v := ce;
   for j in [0..5] do s +:= (-1)^j * (&+[v[i]*Phi[i, w] : i in [1..r]]); v := v*A; end for;

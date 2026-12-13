@@ -151,10 +151,15 @@ checked character by character ($\psi=1,\chi^3,\chi^{\pm2},\chi^{\pm1}$ give
 $0,0,0,1$). The characters $\chi^{\pm1}$ have conductor $\mathfrak p_2^2$, so
 $L=L_S$ for $S=\{\infty,\mathfrak p_2\}$, with a simple zero at $0$.
 Take $\epsilon=\epsilon_0$, DTvW's unit, a root of their $g(x)$ in $K$, and
-take $w$ above the complex place of $k$ such that $R_{\chi^3}(\lambda)>0$.
+take for $w$ DTvW's distinguished place: the place above the complex place of
+$k$ at which $\epsilon_0$ takes their printed value $z=0.176504+0.0380955\,i$ (up
+to complex conjugation; exactly one of the six places matches to $10^{-5}$).
 Changing $w$ to $w\sigma^j$ multiplies $R_\chi(\lambda)$ by $\chi(\sigma)^{-j}$,
 so the absolute values below do not depend on this choice, but any statement
-about the phase does.
+about the phase does. In particular, the condition $R_{\chi^3}(\lambda)>0$
+holds at three of the six places, $w$, $w\sigma^2$ and $w\sigma^4$, and does
+not determine $w$: moving within this $\sigma^2$-orbit keeps the sign of
+$R_{\chi^3}$ and multiplies $R_\chi$ by a cube root of unity.
 
 For the quadratic character $\chi^3$ we also apply the lemma, with
 $O=\{\chi^3\}$ and $(F_i,c_i)=(M,1),(k,-1)$.
@@ -174,8 +179,8 @@ Hence
   \qquad
   \frac{L'(0,\chi^3)}{R_{\chi^3}(\lambda)}=\frac{h_Mw_k}{h_kw_M}\cdot1=1 ,
 \]
-the second with its sign, as both sides are positive for our $w$
-($L'(0,\chi^3)=\zeta_M^*(0)/\zeta_k^*(0)>0$).
+the second with its sign: $L'(0,\chi^3)=\zeta_M^*(0)/\zeta_k^*(0)>0$, and the
+script checks that $R_{\chi^3}(\lambda)>0$ at DTvW's place $w$.
 
 \begin{corollary}
 Assume GRH for the Dedekind zeta functions of $M$, $H_k$ and $K$ (used only
@@ -195,8 +200,8 @@ suitable unit, not that it is $\epsilon_0$.) So what remains of Stark's
 conjecture for this field and this $\epsilon_0$ is
 \begin{itemize}
 \item the phase: that $L'_S(0,\chi)/R_\chi(\lambda)$, a complex number of
-  absolute value $1$, equals $1$ for our $w$; DTvW verify this numerically,
-  with their distinguished embedding;
+  absolute value $1$, equals $1$ at DTvW's place $w$; DTvW verify this
+  numerically;
 \item the abelian condition: that $K(\sqrt{\epsilon_0})/k$ is abelian.
 \end{itemize}
 
@@ -205,26 +210,35 @@ The script \texttt{notes/stark\_abs\_dtvw58.m} runs the same computation on
 every entry of DTvW's Section~7 table ($|d_k|\le4300$), with their $t$, $\eta$,
 $D$ and $B$ transcribed from the paper. Each transcription is checked: the
 discriminant of $k$ must be $d_k$, $\eta$ must be a unit, and $g$ must have a
-root in $K$ which is a unit. (One entry, number $40$, failed this check at
+root in $K$ which is a unit; the script also checks $N_{K/k}\epsilon_0=1$ and
+$\epsilon_0\,\sigma^3(\epsilon_0)=1$, which give the vanishing for the trivial
+character and $\chi^{\pm2}$. (One entry, number $40$, failed this check at
 first, because of a misread denominator, and passes after correction.) For all
 $58$ fields, $\dim S=12$, both $Q$ and $Q_3$ are constant on five random
-points of $S^\circ$, the residual of the true logarithmic map is below
-$10^{-59}$, and
+points of $S^\circ$, the residual of the true logarithmic map is at most
+$2\cdot10^{-59}$, and
 \[
   \frac{|L'_S(0,\chi)|^2}{|R_\chi(\lambda)|^2}=1,\qquad
   \frac{L'(0,\chi^3)}{R_{\chi^3}(\lambda)}=1 .
 \]
-The class numbers are $(h_K,h_M)=(1,3)$ for $52$ fields, $(2,6)$ for $4$, and
-$(5,15)$ and $(7,21)$ for one each, always with $h_k=3$ and $h_{H_k}=1$; in the
-last six the class number factor is nontrivial. The whole run takes a few
-minutes.
+The class numbers are $(h_K,h_M)=(1,3)$ for $51$ fields, $(2,6)$ for $5$, and
+$(5,15)$ and $(7,21)$ for one each, always with $h_k=3$ and $h_{H_k}=1$. So the
+class number factor $h_Kh_k/(h_{H_k}h_M)$ of the order-$6$ formula is $1$ in
+every case, while the factor $h_M/h_k$ of the $\chi^3$ formula is $2$, $5$ or $7$
+in seven fields. The whole run takes a few minutes.
+
+Here $w$ is chosen by the condition $R_{\chi^3}(\lambda)>0$, as we have not
+transcribed DTvW's values $z$ for every field; so $w$ is determined only up to
+$\sigma^2$, and the sign statement for $\chi^3$ holds by this choice. That it
+holds at DTvW's distinguished place is checked only for $d_k=-1083$.
 
 \begin{corollary}
 Assume GRH for the Dedekind zeta functions of $M$, $H_k$ and $K$. For each
 of the $58$ fields of DTvW's table, Stark's conjecture for $K/k$ and DTvW's unit
-$\epsilon_0$ holds for the trivial character and for $\chi^{\pm2}$ and $\chi^3$
-(with the sign, for the place $w$ above), and holds up to a complex number of
-absolute value $1$ for $\chi^{\pm1}$.
+$\epsilon_0$ holds for the trivial character and for $\chi^{\pm2}$, holds for
+$\chi^3$ at the places $w$ with $R_{\chi^3}(\lambda)>0$ (which include DTvW's
+place for $d_k=-1083$), and holds up to a complex number of absolute value $1$
+for $\chi^{\pm1}$.
 \end{corollary}
 
 \begin{remark}[Why CM methods stop at $\chi^{\pm1}$]
@@ -263,7 +277,7 @@ for these fields, and an exact check shows $\pm u$ is not a square or a cube
 Nothing numerical enters the conclusion: the permutation of $P$ by $\sigma$
 is found from approximate embeddings, but it is a discrete datum, and we
 check that the true logarithmic map satisfies the equations of $S$ (to
-$10^{-60}$). It is this check, and not the constancy of $Q$, that certifies
+$2\cdot10^{-59}$ for all $58$ fields). It is this check, and not the constancy of $Q$, that certifies
 the permutation: since $G$ is abelian, the inverse permutation gives an
 isomorphic $G$-set with the same orbits, and the same constant $Q$.
 \end{remark}
