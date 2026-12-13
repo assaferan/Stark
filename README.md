@@ -71,6 +71,10 @@ that version.
   `table_hilbert_cyclotomic.txt`. For 12 of the fields a finite place of S
   splits completely in K/k, so every L'_S(0, chi) vanishes and eps = 1
   (Remark 3.12).
+- `table_rank2_units.m`: the Theorem B units uR and uC for the same 28
+  fields, written out in full (minimal polynomials over Q, and the
+  characteristic polynomial of uC over k). The output is in
+  `table_rank2_units.txt`.
 - `old_code.m`: earlier code, kept for reference.
 
 ## Running
@@ -88,6 +92,7 @@ magma -b test_bcg_dtvw.m < /dev/null       # about 4 s
 magma -b test_dtvw_stark.m < /dev/null     # about 11 s
 magma -b slow:=1 test_dtvw_stark.m < /dev/null  # adds d_k = -891 and -648, about 10 h
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
+magma -b table_rank2_units.m < /dev/null        # about 31 min
 
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null
