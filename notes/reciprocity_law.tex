@@ -1,0 +1,189 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,booktabs}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem*{conjR}{Conjecture R}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\fa}{\mathfrak a}
+\newcommand{\fb}{\mathfrak b}
+\newcommand{\fc}{\mathfrak c}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\fq}{\mathfrak q}
+\newcommand{\fP}{\mathfrak P}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Nm}{N}
+
+\title{An explicit reciprocity law for elliptic gamma values}
+\date{Working notes, 13 December 2026}
+
+\begin{document}
+\maketitle
+
+We state, as one conjecture with no root-of-unity ambiguity, what the
+elliptic gamma values of Bergeron--Charollois--Garc\'ia should be: the
+Galois conjugates of an explicitly specified Rubin--Stark element. It is the
+analogue, for complex cubic fields, of Shimura reciprocity for Siegel units
+at CM points. It packages three things: the conjecture of BCG, Stark's
+conjecture, and the normalisation by a congruence that Zhang suggested.
+Nothing here is proved; the point is a precise target, with its evidence and
+its testable consequences.
+
+\section{Setting}
+As in \cite[Section~5.2]{Zhang}: $k$ is a complex cubic field, $\ff$ an
+integral ideal such that $H=k(\ff)$, the narrow ray class field, is totally
+imaginary, $\fa$ an ideal prime to $6\Nm\ff$ of odd prime norm $N$, and
+$\iota\colon H\to\C$ an embedding whose restriction $x$ to $k$ is not real;
+$w$ is the place of $H$ given by $\iota$. For an integral ideal $\fb$ prime
+to $\ff$ and an admissible $h$, $\Gamma_{\fa,h}(\ff\fb^{-1})$ is the product
+of elliptic gamma quotients of \cite[Definition~5.5]{Zhang}
+(\cite[Definition~2.3]{BCG}). We write $\sigma_\fb\in\Gal(H/k)$ for the
+Artin symbol, $W=|\mu(H)|$, and $S$ for the set of places of $k$ above
+$\infty$ and the primes dividing $\ff$.
+
+BCG conjecture (\cite[Section~2.3]{BCG}, \cite[Conjecture~5.7]{Zhang}): there
+are units $u_{L,\fa}\in\mathcal O_H^\times$, for $L=\ff\fb^{-1}$, with
+(i) $\Gamma_{\fa,h}(L)=\iota(u_{L,\fa})$ for every admissible $h$;
+(ii) $|u_{L,\fa}|_{w'}=1$ at every place $w'$ above the real place of $k$;
+(iii) $\sigma_\fc(u_{L,\fa})=u_{\fc^{-1}L,\fa}$.
+Clause (iii) is already a reciprocity law. With the Kronecker limit formula
+\cite[Theorem~3.2]{BCG}, it determines $u_{\ff,\fa}$ from the Stark unit only
+up to a root of unity \cite[Section~5.2]{Zhang}. The conjecture below fixes
+that root of unity.
+
+\section{The conjecture}
+Let $\epsilon\in H$ be a Stark unit for $(H/k,S,w)$, normalised by
+$L_S'(0,\chi)=-\frac1W\sum_{\sigma}\chi(\sigma)\log|\sigma\epsilon|_w$ for every
+character $\chi$ of $\Gal(H/k)$. Put $T=\{\fa\}$.
+
+\begin{proposition}
+If $\epsilon$ satisfies the abelian condition of Stark's conjecture, there is
+a unique $\epsilon_T\in H^\times$ with
+\[
+  \epsilon_T^{\,W}=\epsilon^{\,1-N\sigma_\fa^{-1}}\qquad\text{and}\qquad
+  \epsilon_T\equiv1\pmod{\fP}\ \text{for every prime }\fP\mid\fa\text{ of }H .
+\]
+\end{proposition}
+
+\begin{proof}
+Existence is the rank-one Rubin--Stark conjecture with smoothing set $T$,
+which in rank one follows from the abelian condition \cite{Rubin}. For
+uniqueness, two solutions differ by $\zeta\in\mu(H)$ with $\zeta\equiv1$ modulo
+a prime above $\fa$; as $\fa\nmid W$, $\mu(H)$ injects into that residue field,
+so $\zeta=1$.
+\end{proof}
+
+\begin{conjR}
+For every integral ideal $\fb$ of $k$ prime to $\ff\fa$ and every admissible $h$,
+\[
+  \Gamma_{\fa,h}(\ff\fb^{-1})=\iota\bigl(\sigma_\fb(\epsilon_T)^{-\sigma_\fa}\bigr).
+\]
+\end{conjR}
+
+So $u_{\ff\fb^{-1},\fa}=\sigma_\fb(\epsilon_T^{-\sigma_\fa})$: the Artin symbol
+acts on the values by moving the lattice, $\sigma_\fc\colon\ff\fb^{-1}\mapsto
+\ff(\fb\fc)^{-1}$, and the value at $L=\ff$ is the $T$-modified Stark element,
+twisted by $-\sigma_\fa$. Note that $\epsilon_T^{-\sigma_\fa}$ is again
+$\equiv1$ modulo every $\fP\mid\fa$, as $\sigma_\fa$ fixes each such $\fP$.
+
+\begin{remark}[Where the exponent comes from]
+The value has the shape $\Gamma_\fa(L)=G(\fa^{-1}L)/G(L)^N$ for a (non-invariant)
+function $G$ of lattices \cite[Remark~5.6]{Zhang}. As $\fa^{-1}L$ corresponds to
+$\sigma_\fa$, formally $\Gamma_\fa=G^{\sigma_\fa-N}$. The Kronecker limit formula
+says $\log|G|$ behaves like $-\frac1W\log|\epsilon|$. Conjecture~R says this
+holds for the values and not only their absolute values:
+$G^{W}$ ``$=$'' $\epsilon^{-1}$, so $\Gamma_\fa^{W}=\epsilon^{N-\sigma_\fa}
+=(\epsilon_T^{-\sigma_\fa})^{W}$, and the congruence picks the $W$-th root.
+\end{remark}
+
+\begin{remark}[What a proof would give]
+Conjecture~R implies BCG (i)--(iii), with (ii) from Stark's conjecture.
+Conversely, (i) and (iii) together with \cite[Theorem~3.2]{BCG} give Stark's
+conjecture for $H/k$, phase included \cite[Section~5.2]{Zhang}. So for the
+fields of Dummit--Tangedal--van Wamelen, where the absolute value is now
+proved under GRH, the algebraicity in (i) is exactly what is missing.
+\end{remark}
+
+\section{Unit-free consequences}
+Each of these is an identity among elliptic gamma values alone, testable
+numerically for any field, including those where no Stark unit is known.
+
+\emph{Dependence on $\fa$.} For two auxiliary ideals $\fa,\fc$, put
+$y_\fa=\epsilon_{\{\fa\}}^{-\sigma_\fa}$. The relation
+$\epsilon_{\{\fa\}}^{1-\Nm\fc\,\sigma_\fc^{-1}}=\epsilon_{\{\fc\}}^{1-\Nm\fa\,\sigma_\fa^{-1}}$
+(both have $W$-th power $\epsilon^{(1-\Nm\fa\sigma_\fa^{-1})(1-\Nm\fc\sigma_\fc^{-1})}$,
+and both are $\equiv1$ above $\fa$ and $\fc$) gives
+$y_\fa^{\sigma_\fc-\Nm\fc}=y_\fc^{\sigma_\fa-\Nm\fa}$, that is
+\[
+  \Gamma_\fa\bigl(\ff(\fb\fc)^{-1}\bigr)\,\Gamma_\fc(\ff\fb^{-1})^{\Nm\fa}
+  =\Gamma_\fc\bigl(\ff(\fb\fa)^{-1}\bigr)\,\Gamma_\fa(\ff\fb^{-1})^{\Nm\fc}.
+\]
+Formally this follows from $\Gamma_\fa=G^{\sigma_\fa-N}$, so its content is
+the compatibility of the choices of $h$ for $\fa$ and $\fc$. It is a cheap
+consistency check, not strong evidence.
+
+\emph{Distribution relation in the conductor.} Let $\fq$ be a prime not
+dividing $\ff\fa$, $\ff'=\ff\fq$, and $S'=S\cup\{\fq\}$. The Rubin--Stark norm
+relation $N_{k(\ff')/k(\ff)}\epsilon'_T=\epsilon_T^{\,1-\sigma_\fq^{-1}}$ gives,
+for every $\fb$,
+\[
+  \prod_{[\fb']\mapsto[\fb]}\Gamma_\fa(\ff'\fb'^{-1})
+  =\frac{\Gamma_\fa(\ff\fb^{-1})}{\Gamma_\fa\bigl(\ff\fq\fb^{-1}\bigr)} ,
+\]
+the product over the classes of $\mathrm{Cl}_k^+(\ff')$ above the class of
+$\fb$ in $\mathrm{Cl}_k^+(\ff)$. If $\fq\mid\ff$ already, the denominator is
+absent. This is the analogue of the distribution relations of Siegel units.
+It is \emph{not} formal: the two sides use lattices of different conductors.
+Which of $\sigma_\fq^{\pm1}$ appears depends on conventions that a numerical
+test settles at once.
+
+\section{Evidence}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+fields & ideals $\fa$ & status \\
+\midrule
+cyclotomic $H/k$, $10$ moduli of the paper's Table~3 & $50$ & holds, to working precision \\
+DTvW, $d_k=-931,-1083,-891,-648$ & $10$ & holds, exact after recognition \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the cyclotomic cases $\epsilon$ is Zhang's Theorem~A unit and the test is
+numerical. In the DTvW cases the characteristic polynomial of the $\Gamma$
+values is recognised over $\mathcal O_k$, and then $r^2=\epsilon_0^{N-\sigma_\fa}$
+and $r\equiv1$ above $\fa$ hold exactly in $K$. As $W=2$ there,
+$r=\pm\epsilon_T^{-\sigma_\fa}$ and the congruence fixes the sign; this is
+Conjecture~R given that $\epsilon_0$ is the Stark unit, which is
+proved up to the phase under GRH. With $W=2$ the congruence is a weak test
+there; the cyclotomic cases, with $W$ up to $30$, are the strong ones.
+
+Not yet tested: the distribution relation; the dependence on $\fa$ beyond
+the pairs of the paper's Section~7.2; and the DTvW fields where $K\ne k(\ff)$
+($d_k=-588,-676,-980$), where Conjecture~R concerns $k(\ff)$ and $\epsilon_0$
+should be a norm.
+
+\section{Questions}
+\begin{itemize}
+\item The conjugates of $\epsilon_T$ above the real place of $k$ have absolute
+  value $1$, but the $\Gamma$ values only describe the conjugates above $w$.
+  Is there an explicit formula for the others, perhaps as a boundary value of
+  $\Gamma$ when $\tau_1,\tau_2$ become real?
+\item Is the right statement for a general smoothing set $T$, with
+  $\Gamma_\fa$ replaced by a product over $T$?
+\item Can the dependence on $h$ \cite[Remark~5.6]{Zhang} be absorbed, so that
+  Conjecture~R is a statement about one function $G$ on lattices?
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{BCG} N.~Bergeron, P.~Charollois, L.~E.~Garc\'ia, \emph{Elliptic
+  units for complex cubic fields}, arXiv:2311.04110.
+\bibitem{Rubin} K.~Rubin, \emph{A Stark conjecture ``over $\Z$'' for abelian
+  $L$-functions with multiple zeros}, Ann.\ Inst.\ Fourier \textbf{46} (1996).
+\bibitem{Zhang} R.~Zhang, \emph{Stark conjectures for complex cubic fields},
+  arXiv:2611.33349.
+\end{thebibliography}
+\end{document}

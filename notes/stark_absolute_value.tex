@@ -1,0 +1,271 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+
+\title{Stark's formula up to a phase, by exact computation}
+\date{Working notes, 12 December 2026}
+
+\begin{document}
+\maketitle
+
+For an abelian extension $K/k$, the class number formula controls products
+of $L$-functions over orbits of characters, and the regulators in it
+factor over characters. We show that the comparison with a candidate Stark
+unit can be made \emph{exactly}: the ratio $|L'(0,\chi)|^2/|R(\chi)|^2$ is a
+rational number computable from integer data alone. With class groups and
+unit groups computed under GRH, this proves Stark's formula up to a complex
+number of absolute value $1$.
+
+\section{Setting}
+Let $K/k$ be a finite abelian extension of number fields with group $G$,
+$\mu_K$ the roots of unity in $K$, $W=|\mu_K|$, and $E=\mathcal O_K^\times/\mu_K$,
+a free $\Z$-module of rank $r$ with an action of $G$. Let $P$ be the set of
+archimedean places of $K$, $V_0\subset\R^P$ the hyperplane of vectors with
+coordinate sum $0$, and let $G$ act on $\R^P$ by $(\sigma x)_p=x_{p\sigma}$,
+where $p\sigma$ is the place given by the embedding $\iota_p\circ\sigma$.
+The logarithmic map $\lambda(u)_p=\log|u|_p$, with $|\cdot|_p$ the normalised
+absolute value (the square of the usual one at complex places), is
+$G$-equivariant: $\lambda(\sigma u)=\sigma\lambda(u)$.
+
+Let $S$ be the real vector space of $G$-equivariant $\R$-linear maps
+$\Phi\colon E\otimes\R\to V_0$; it is cut out from $\Hom(E,\R^P)$ by linear
+equations with rational coefficients, and $\lambda\in S$.
+
+For an intermediate field $F=K^J$, let $v_1,\dots,v_{r_F}$ be a basis of
+$\mathcal O_F^\times/\mu_F$, which injects into $E$. For each archimedean
+place $o$ of $F$ choose a place $p_o$ of $K$ above it, put
+$n_o=[K_{p_o}:F_o]$, and omit one place $o$. Define
+\[
+  R_F(\Phi)=\Bigl|\det\bigl(\Phi(v_i)_{p_o}/n_o\bigr)_{i,o}\Bigr| .
+\]
+Since $|u|_{p_o}=|u|_o^{n_o}$ for $u\in F$, $R_F(\lambda)$ is the usual
+regulator $R_F$. For $\Phi\in S$ and $u\in E^J$, $\Phi(u)$ is $J$-invariant,
+so $R_F(\Phi)$ does not depend on the choice of $p_o$.
+
+Fix a place $w\in P$, a character $\chi$ of $G$, and $\epsilon\in E$, and put
+\[
+  R_\chi(\Phi)=-\frac1W\sum_{\sigma\in G}\chi(\sigma)\,\Phi(\sigma\epsilon)_w ,
+\]
+so that $R_\chi(\lambda)$ is the Stark regulator of $\epsilon$ at $w$.
+
+\section{The lemma}
+\begin{lemma}\label{lem:const}
+Let $O$ be a set of characters of $G$, closed under complex conjugation,
+such that each $\chi\in O$ occurs with multiplicity one in $E\otimes\C$.
+Let $F_i=K^{J_i}$ ($1\le i\le m$) be intermediate fields and $c_i\in\Z$ with
+\[
+  \sum_i c_i\,[\psi|_{J_i}=1]=[\psi\in O]\qquad\text{for every character }\psi\text{ of }G.
+\]
+Then
+\[
+  Q(\Phi)=\frac{\prod_i R_{F_i}(\Phi)^{c_i}}{\prod_{\chi\in O}|R_\chi(\Phi)|}
+\]
+is constant on the dense open subset $S^\circ\subset S$ where all the factors
+are nonzero.
+\end{lemma}
+
+\begin{proof}
+Decompose $E\otimes\C=\bigoplus_\psi E_\psi$ and $V_0\otimes\C=\bigoplus_\psi V_\psi$
+into isotypic components. A map $\Phi\in S$ is the same as a family of
+linear maps $\Phi_\psi\colon E_\psi\to V_\psi$ with $\Phi_{\bar\psi}=\overline{\Phi_\psi}$. By Dirichlet's theorem
+$\lambda$ is an isomorphism of $\R[G]$-modules $E\otimes\R\cong V_0$, so
+$\dim E_\psi=\dim V_\psi$; fix bases of both.
+
+Let $F=K^J$. Then $(\mathcal O_F^\times/\mu_F)\otimes\C=(E\otimes\C)^J=\bigoplus_{\psi|_J=1}E_\psi$,
+as $\mathcal O_F^\times/\mu_F$ has finite index in $E^J$. The map
+$\kappa_F\colon V_0^J\to\R^{r_F}$, $x\mapsto(x_{p_o}/n_o)_o$ (one place
+omitted) is an isomorphism: a $J$-invariant $x$ is determined by its values
+on the $J$-orbits, and the coordinate sum is
+$\sum_o(\text{size of the orbit})\,x_{p_o}$, so the omitted value is
+determined by the others. Hence $R_F(\Phi)=|\det(\kappa_F\circ\Phi|_{E^J})|$,
+computed in the basis $(v_i)$, and changing to the isotypic bases gives
+\[
+  R_F(\Phi)=a_F\prod_{\psi|_J=1}|\det\Phi_\psi|
+\]
+with $a_F>0$ independent of $\Phi$.
+
+The linear form $\ell(x)=\sum_\sigma\chi(\sigma)x_{w\sigma}$ on $V_0\otimes\C$
+satisfies $\ell(\tau x)=\chi(\tau)^{-1}\ell(x)$, so it vanishes on every $V_\psi$
+except $V_{\bar\chi}$. As $\Phi(\sigma\epsilon)=\sigma\Phi(\epsilon)$, we get
+$R_\chi(\Phi)=-\frac1W\ell\bigl(\Phi_{\bar\chi}(e_{\bar\chi}\epsilon)\bigr)$, where
+$e_{\bar\chi}$ is the idempotent. Since $\dim E_{\bar\chi}=1$, $\Phi_{\bar\chi}$
+is a scalar $\varphi_{\bar\chi}$, and $R_\chi(\Phi)=b_\chi\varphi_{\bar\chi}$
+with $b_\chi$ independent of $\Phi$. Therefore
+\[
+  Q(\Phi)=\frac{\prod_ia_{F_i}^{c_i}}{\prod_{\chi\in O}|b_\chi|}\cdot
+  \frac{\prod_\psi|\det\Phi_\psi|^{\sum_ic_i[\psi|_{J_i}=1]}}{\prod_{\chi\in O}|\varphi_{\bar\chi}|}
+  =\frac{\prod_ia_{F_i}^{c_i}}{\prod_{\chi\in O}|b_\chi|},
+\]
+because $O$ is closed under conjugation and the exponent is $[\psi\in O]$.
+\end{proof}
+
+\begin{remark}
+$\lambda\in S^\circ$ as soon as $e_{\bar\chi}\epsilon\ne0$ for $\chi\in O$: the
+regulators are nonzero by Dirichlet's theorem, $\varphi_{\bar\chi}(\lambda)\ne0$
+since $\lambda$ is an isomorphism, and $b_\chi\ne0$ since $\ell$ is nonzero on
+$V_{\bar\chi}$. This is an exact condition on the coordinates of $\epsilon$.
+\end{remark}
+
+\begin{corollary}\label{cor:exact}
+In the situation of the lemma, the $L$-functions $L(s,\chi)$ of the
+primitive characters $\chi\in O$ have simple zeros at $s=0$ (their order of
+vanishing is the multiplicity of $\bar\chi$ in $E\otimes\C$), and for any
+$\Phi_0\in S^\circ$,
+\[
+  \prod_{\chi\in O}\frac{|L'(0,\chi)|}{|R_\chi(\lambda)|}
+  =\prod_i\Bigl(\frac{h_{F_i}}{w_{F_i}}\Bigr)^{c_i}\,Q(\Phi_0).
+\]
+If $\Phi_0$ has rational entries, then $Q(\Phi_0)\in\Q$ when
+$O=\{\chi,\bar\chi\}$ with $\Q(\chi)$ imaginary quadratic ($\chi$ of order
+$3$, $4$ or $6$), since then $|R_\chi(\Phi_0)|^2=N_{\Q(\chi)/\Q}(R_\chi(\Phi_0))$;
+and when $O=\{\chi\}$ with $\chi$ quadratic, since then $R_\chi(\Phi_0)\in\Q$.
+\end{corollary}
+
+\begin{proof}
+By Artin formalism $\zeta_F(s)=\prod_{\psi|_J=1}L(s,\psi)$, so the hypothesis
+on the $c_i$ gives $\prod_i\zeta_{F_i}(s)^{c_i}=\prod_{\chi\in O}L(s,\chi)$.
+Compare leading terms at $s=0$, using $\zeta_F^*(0)=-h_FR_F/w_F$, and apply
+the lemma at $\lambda$ and at $\Phi_0$.
+\end{proof}
+
+So the comparison of $|L'(0,\chi)|$ with the Stark regulator needs no
+numerical analysis at all: only the class numbers, the unit groups of the
+$F_i$ as sublattices of $E$, the action of $G$ on $E$ and on $P$, and the
+coordinates of $\epsilon$.
+
+\section{The DTvW field $d_k=-1083$}
+Here $k=\Q(\gamma)$, $\gamma^3-\gamma^2-6\gamma-12=0$, $K=H_k(\sqrt{-\eta})$ is
+cyclic of degree $6$ over $k$ with generator $\sigma$, $M=k(\sqrt{-\eta})=K^{\langle\sigma^2\rangle}$
+and $H=H_k=K^{\langle\sigma^3\rangle}$. Take $O=\{\chi,\chi^5\}$ with $\chi$ faithful,
+$(F_i,c_i)=(K,1),(k,1),(H,-1),(M,-1)$; the condition of the lemma is
+checked character by character ($\psi=1,\chi^3,\chi^{\pm2},\chi^{\pm1}$ give
+$0,0,0,1$). The characters $\chi^{\pm1}$ have conductor $\mathfrak p_2^2$, so
+$L=L_S$ for $S=\{\infty,\mathfrak p_2\}$, with a simple zero at $0$.
+Take $\epsilon=\epsilon_0$, DTvW's unit, a root of their $g(x)$ in $K$, and
+take $w$ above the complex place of $k$ such that $R_{\chi^3}(\lambda)>0$.
+Changing $w$ to $w\sigma^j$ multiplies $R_\chi(\lambda)$ by $\chi(\sigma)^{-j}$,
+so the absolute values below do not depend on this choice, but any statement
+about the phase does.
+
+For the quadratic character $\chi^3$ we also apply the lemma, with
+$O=\{\chi^3\}$ and $(F_i,c_i)=(M,1),(k,-1)$.
+
+The computation (Magma, \texttt{notes/stark\_abs\_1083.m}, $3$ seconds):
+\begin{itemize}
+\item $\dim S=12=1+1+2\cdot4+2$, as predicted by the multiplicities
+  $1,1,2,2,1,1$ of $1,\chi^3,\chi^{\pm2},\chi^{\pm1}$ in $E\otimes\C$;
+\item $Q(\Phi_0)=1$ at five random rational points $\Phi_0\in S^\circ$ (the
+  script redraws until every factor is nonzero, and checks that the values
+  agree); likewise $Q_3(\Phi_0)=1$ for $O=\{\chi^3\}$;
+\item $h_K=1$, $h_k=3$, $h_M=3$, $h_H=1$, and $W$ is $2$ for all four fields.
+\end{itemize}
+Hence
+\[
+  \frac{|L'_S(0,\chi)|^2}{|R_\chi(\lambda)|^2}=\frac{1\cdot3}{1\cdot3}\cdot\frac{2\cdot2}{2\cdot2}\cdot1=1,
+  \qquad
+  \frac{L'(0,\chi^3)}{R_{\chi^3}(\lambda)}=\frac{h_Mw_k}{h_kw_M}\cdot1=1 ,
+\]
+the second with its sign, as both sides are positive for our $w$
+($L'(0,\chi^3)=\zeta_M^*(0)/\zeta_k^*(0)>0$).
+
+\begin{corollary}
+Assume GRH for the Dedekind zeta functions of $M$, $H_k$ and $K$ (used only
+to certify their class groups and unit groups). For $d_k=-1083$ and every character $\chi$ of
+$\Gal(K/k)$ of order $6$,
+\[
+  |L'_S(0,\chi)|=\Bigl|\frac1W\sum_{\sigma}\chi(\sigma)\log|\sigma\epsilon_0|_w\Bigr| .
+\]
+\end{corollary}
+
+For the other characters: for $\chi^{\pm2}$ both sides vanish, since the
+real place of $k$ splits in $H_k$ and $\epsilon_0\,\sigma^3(\epsilon_0)=1$; for
+the trivial character both sides vanish, since $N_{K/k}\epsilon_0=1$; and for
+$\chi^3$ the formula holds exactly for $\epsilon_0$ itself, as shown above.
+(Tate's theorem for quadratic characters gives only the existence of a
+suitable unit, not that it is $\epsilon_0$.) So what remains of Stark's
+conjecture for this field and this $\epsilon_0$ is
+\begin{itemize}
+\item the phase: that $L'_S(0,\chi)/R_\chi(\lambda)$, a complex number of
+  absolute value $1$, equals $1$ for our $w$; DTvW verify this numerically,
+  with their distinguished embedding;
+\item the abelian condition: that $K(\sqrt{\epsilon_0})/k$ is abelian.
+\end{itemize}
+
+\section{All $58$ fields of DTvW's table}
+The script \texttt{notes/stark\_abs\_dtvw58.m} runs the same computation on
+every entry of DTvW's Section~7 table ($|d_k|\le4300$), with their $t$, $\eta$,
+$D$ and $B$ transcribed from the paper. Each transcription is checked: the
+discriminant of $k$ must be $d_k$, $\eta$ must be a unit, and $g$ must have a
+root in $K$ which is a unit. (One entry, number $40$, failed this check at
+first, because of a misread denominator, and passes after correction.) For all
+$58$ fields, $\dim S=12$, both $Q$ and $Q_3$ are constant on five random
+points of $S^\circ$, the residual of the true logarithmic map is below
+$10^{-59}$, and
+\[
+  \frac{|L'_S(0,\chi)|^2}{|R_\chi(\lambda)|^2}=1,\qquad
+  \frac{L'(0,\chi^3)}{R_{\chi^3}(\lambda)}=1 .
+\]
+The class numbers are $(h_K,h_M)=(1,3)$ for $52$ fields, $(2,6)$ for $4$, and
+$(5,15)$ and $(7,21)$ for one each, always with $h_k=3$ and $h_{H_k}=1$; in the
+last six the class number factor is nontrivial. The whole run takes a few
+minutes.
+
+\begin{corollary}
+Assume GRH for the Dedekind zeta functions of $M$, $H_k$ and $K$. For each
+of the $58$ fields of DTvW's table, Stark's conjecture for $K/k$ and DTvW's unit
+$\epsilon_0$ holds for the trivial character and for $\chi^{\pm2}$ and $\chi^3$
+(with the sign, for the place $w$ above), and holds up to a complex number of
+absolute value $1$ for $\chi^{\pm1}$.
+\end{corollary}
+
+\begin{remark}[Why CM methods stop at $\chi^{\pm1}$]
+Algebraicity on the unitary side ($SU(3)$, $SU(2,1)$) comes from complex
+multiplication, whose special points have tori attached to CM fields and
+whose values generate abelian extensions of CM fields. This cannot reach
+$K/k$ directly, for two reasons.
+\begin{itemize}
+\item Every subfield of a CM field is totally real or CM; $k$, with one real
+  and one complex place, is neither, so $k$ lies in no CM field.
+\item With $F=\Q(\sqrt{d_k})$, the torus $T=\ker(N\colon\mathrm{Res}_{kF/\Q}\mathbb G_m\to\mathrm{Res}_{k/\Q}\mathbb G_m)$,
+  which embeds in a unitary group in three variables over $F$, has
+  $T(\R)\cong S^1\times\C^\times$, which is not compact. Its orbit in the symmetric
+  space is a closed geodesic (generated by $\eta$), not a CM point: the same
+  situation as for the torus of $k$ in $SL_3(\R)$.
+\end{itemize}
+For $d_k=-1083$, where $F=\Q(\sqrt{-3})$: $H_kF/F$ has degree $9$ and is
+Galois, hence abelian, so the characters of $H_k/k$ are within reach of CM over
+$F$; but $KF/F$ has degree $18$ and only $6$ automorphisms, so it is not even
+Galois. The Galois closure of $K/\Q$ has order $144$ and derived length $3$. The
+order-$6$ characters, which see $\sqrt{-\eta}$, are exactly where CM over $F$
+stops, which matches the outcome of the lemma above.
+\end{remark}
+
+\begin{remark}
+The only inputs used under GRH are the class numbers $h_F$ and the
+fundamental units of the $F_i$, from Buchmann's algorithm with Bach's bound.
+The script computes these under GRH for all four fields, but for $k$ this
+is not needed: Magma's \texttt{ClassGroup(\dots: Proof := "Full")} certifies
+$h_k=3$ for all $58$ base fields without GRH, and the fundamental unit is
+certified by Artin's inequality $|d_k|<4\epsilon^3+24$ for the fundamental unit
+$\epsilon>1$ of a complex cubic field: if the computed unit $u>1$ were
+$\epsilon^m$, then $m\le\log u/\log((|d_k|-24)/4)^{1/3}$, which is at most $4$
+for these fields, and an exact check shows $\pm u$ is not a square or a cube
+(\texttt{notes/stark\_abs\_k\_cert.m}).
+Nothing numerical enters the conclusion: the permutation of $P$ by $\sigma$
+is found from approximate embeddings, but it is a discrete datum, and we
+check that the true logarithmic map satisfies the equations of $S$ (to
+$10^{-60}$). It is this check, and not the constancy of $Q$, that certifies
+the permutation: since $G$ is abelian, the inverse permutation gives an
+isomorphic $G$-set with the same orbits, and the same constant $Q$.
+\end{remark}
+
+\end{document}
