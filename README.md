@@ -71,6 +71,13 @@ that version.
   `table_hilbert_cyclotomic.txt`. For 12 of the fields a finite place of S
   splits completely in K/k, so every L'_S(0, chi) vanishes and eps = 1
   (Remark 3.12).
+- `notes/stark_absolute_value.tex`: Stark's formula for DTvW's unit eps_0
+  up to a complex number of absolute value 1, for all 58 fields of their
+  table, under GRH for the class groups and units. `notes/stark_abs_1083.m`
+  does d_k = -1083, `notes/stark_abs_dtvw58.m` all 58 fields, and
+  `notes/stark_abs_k_cert.m` certifies h_k = 3 and the fundamental unit of
+  each base field without GRH. `notes/reciprocity_law.tex` is a draft
+  conjecture fixing the root of unity in BCG's conjecture.
 - `old_code.m`: earlier code, kept for reference.
 
 ## Running
@@ -88,6 +95,9 @@ magma -b test_bcg_dtvw.m < /dev/null       # about 4 s
 magma -b test_dtvw_stark.m < /dev/null     # about 11 s
 magma -b slow:=1 test_dtvw_stark.m < /dev/null  # adds d_k = -891 and -648, about 10 h
 magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
+magma -b notes/stark_abs_1083.m < /dev/null    # about 3 s
+magma -b notes/stark_abs_dtvw58.m < /dev/null  # a few minutes
+magma -b notes/stark_abs_k_cert.m < /dev/null  # about 1 s
 
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null

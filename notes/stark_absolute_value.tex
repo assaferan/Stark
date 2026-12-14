@@ -149,7 +149,11 @@ and $H=H_k=K^{\langle\sigma^3\rangle}$. Take $O=\{\chi,\chi^5\}$ with $\chi$ fai
 $(F_i,c_i)=(K,1),(k,1),(H,-1),(M,-1)$; the condition of the lemma is
 checked character by character ($\psi=1,\chi^3,\chi^{\pm2},\chi^{\pm1}$ give
 $0,0,0,1$). The characters $\chi^{\pm1}$ have conductor $\mathfrak p_2^2$, so
-$L=L_S$ for $S=\{\infty,\mathfrak p_2\}$, with a simple zero at $0$.
+$L=L_S$ for $S=\{\infty,\mathfrak p_2\}$, with a simple zero at $0$. The same
+holds for $\chi^3$: as $K=H_kM$ and $H_k/k$ is unramified, every finite place
+of $S$ ramifies in $M/k$, so $L_S(s,\chi^3)=L(s,\chi^3)$. (This argument
+applies to every field of the table, with $S$ the infinite places and the
+places ramified in $K/k$.)
 Take $\epsilon=\epsilon_0$, DTvW's unit, a root of their $g(x)$ in $K$, and
 take for $w$ DTvW's distinguished place: the place above the complex place of
 $k$ at which $\epsilon_0$ takes their printed value $z=0.176504+0.0380955\,i$ (up
@@ -216,7 +220,7 @@ character and $\chi^{\pm2}$. (One entry, number $40$, failed this check at
 first, because of a misread denominator, and passes after correction.) For all
 $58$ fields, $\dim S=12$, both $Q$ and $Q_3$ are constant on five random
 points of $S^\circ$, the residual of the true logarithmic map is at most
-$2\cdot10^{-59}$, and
+$2\cdot10^{-59}$ (the script requires less than $10^{-40}$), and
 \[
   \frac{|L'_S(0,\chi)|^2}{|R_\chi(\lambda)|^2}=1,\qquad
   \frac{L'(0,\chi^3)}{R_{\chi^3}(\lambda)}=1 .
@@ -225,15 +229,24 @@ The class numbers are $(h_K,h_M)=(1,3)$ for $51$ fields, $(2,6)$ for $5$, and
 $(5,15)$ and $(7,21)$ for one each, always with $h_k=3$ and $h_{H_k}=1$. So the
 class number factor $h_Kh_k/(h_{H_k}h_M)$ of the order-$6$ formula is $1$ in
 every case, while the factor $h_M/h_k$ of the $\chi^3$ formula is $2$, $5$ or $7$
-in seven fields. The whole run takes a few minutes.
+in seven fields. The whole run takes a few minutes. The script reports each
+check that fails and goes on to the next field; at the end it prints the
+tally of $(h_K,h_M)$ and stops with an error unless all $58$ fields pass.
+
+The entry numbers follow our transcription of DTvW's table. Entries
+$34/35$, $44/45$ and $47/48$ are numbered the other way round in
+\texttt{table\_hilbert\_cyclotomic.m}, so one of the two numberings
+disagrees with the paper and has yet to be checked against it.
 
 Here $w$ is DTvW's distinguished place, found as for $d_k=-1083$ from their
 printed value $z$ of $\epsilon_0$: for $57$ of the $58$ entries exactly one of the six
 places matches $z$ to the printed precision, and $R_{\chi^3}(\lambda)>0$ there, so
 the formula for $\chi^3$ holds with its sign at DTvW's place. For entry $57$
-($d_k=-4300$) the printed $z=-13.444-11.\,i$ matches none of the six values of
-$\epsilon_0$ above the complex place, although $\epsilon_0$ is a root of DTvW's own
-$g$ for that entry; there we take a place with $R_{\chi^3}(\lambda)>0$, which
+($d_k=-4300$) the value $z=-13.444-11.\,i$, as transcribed, matches none of
+the six values of $\epsilon_0$ above the complex place, although $\epsilon_0$ is a
+root of DTvW's own $g$ for that entry. The imaginary part looks truncated in
+the transcription, so this may be our error rather than DTvW's, and has yet to
+be checked against the paper. For this entry we take a place with $R_{\chi^3}(\lambda)>0$, which
 fixes $w$ only up to $\sigma^2$.
 
 \begin{corollary}

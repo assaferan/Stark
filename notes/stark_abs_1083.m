@@ -108,6 +108,7 @@ wD := [p : p in wset | Min(Abs(epsv[pl[p]] - zD), Abs(ComplexConjugate(epsv[pl[p
 assert #wD eq 1;
 w := wD[1];
 printf "DTvW's place w: R_chi3(lambda) > 0 there: %o (places with R_chi3 > 0: %o of 6)\n", Rchi3at(w) gt 0, #[p : p in wset | Rchi3at(p) gt 0];
+assert Rchi3at(w) gt 0;
 C6<z> := CyclotomicField(6);
 Rchi := function(Phi)
   s := C6!0; v := ce;
@@ -147,6 +148,9 @@ wk := subdata[1][6]; wM := subdata[2][6]; wH := subdata[3][6];
 printf "h: K %o, k %o, M %o, H %o; w: K %o, k %o, M %o, H %o\n", hK, hk, hM, hH, W, wk, wM, wH;
 printf "|L'(0,chi)|^2 / |R(chi)|^2 = %o (exact)\n", (hK*hk*wH*wM)/(hH*hM*W*wk) * Q0;
 printf "L'(0,chi^3) / R(chi^3) = %o (exact, with its sign, at DTvW's place w)\n", (hM*wk)/(hk*wM) * Q30;
-// sanity: the true log map lies in S and gives the same Q
-printf "true log map: equation residual %o\n", Max([Abs(c) : c in Eltseq(Matrix(RealField(prec), A)*lg - Matrix(RealField(prec), [[lg[i, pi[p]] : p in [1..9]] : i in [1..r]]))]);
+// the true log map lies in S: this certifies the permutation pi of the places
+res := Max([Abs(c) : c in Eltseq(Matrix(RealField(prec), A)*lg - Matrix(RealField(prec), [[lg[i, pi[p]] : p in [1..9]] : i in [1..r]]))]);
+printf "true log map: equation residual %o\n", res;
+assert res lt 10^-40;
+assert (hK*hk*wH*wM)/(hH*hM*W*wk) * Q0 eq 1 and (hM*wk)/(hk*wM) * Q30 eq 1;
 quit;

@@ -39,12 +39,12 @@ imaginary, $\fa$ an ideal prime to $6\Nm\ff$ of odd prime norm $N$, and
 $\iota\colon H\to\C$ an embedding whose restriction $x$ to $k$ is not real;
 $w$ is the place of $H$ given by $\iota$. For an integral ideal $\fb$ prime
 to $\ff$ and an admissible $h$, $\Gamma_{\fa,h}(\ff\fb^{-1})$ is the product
-of elliptic gamma quotients of \cite[Definition~5.5]{Zhang}
+of elliptic gamma quotients of \cite[Definition~5.1]{Zhang}
 (\cite[Definition~2.3]{BCG}). We write $\sigma_\fb\in\Gal(H/k)$ for the
 Artin symbol, $W=|\mu(H)|$, and $S$ for the set of places of $k$ above
 $\infty$ and the primes dividing $\ff$.
 
-BCG conjecture (\cite[Section~2.3]{BCG}, \cite[Conjecture~5.7]{Zhang}): there
+BCG conjecture (\cite[Section~2.3]{BCG}, \cite[Conjecture~5.2]{Zhang}): there
 are units $u_{L,\fa}\in\mathcal O_H^\times$, for $L=\ff\fb^{-1}$, with
 (i) $\Gamma_{\fa,h}(L)=\iota(u_{L,\fa})$ for every admissible $h$;
 (ii) $|u_{L,\fa}|_{w'}=1$ at every place $w'$ above the real place of $k$;
@@ -72,8 +72,11 @@ a unique $\epsilon_T\in H^\times$ with
 Existence is the rank-one Rubin--Stark conjecture with smoothing set $T$,
 which in rank one follows from the abelian condition \cite{Rubin}. For
 uniqueness, two solutions differ by $\zeta\in\mu(H)$ with $\zeta\equiv1$ modulo
-a prime above $\fa$; as $\fa\nmid W$, $\mu(H)$ injects into that residue field,
-so $\zeta=1$.
+a prime $\fP$ above $\fa$. If $\zeta\ne1$, then $\fP$ divides $1-\zeta$, so $\zeta$
+has order a power of $N$ and $N\mid W$. But then $\Q(\zeta_N)\subset H$, so the
+ramification index of $\fP$ over $N$ is divisible by $N-1\ge4$; this is
+impossible, as $\fa$ is unramified in $H/k$, so this index is
+$e(\fa/N)\le[k:\Q]=3$. So $\zeta=1$.
 \end{proof}
 
 \begin{conjR}
@@ -125,8 +128,7 @@ Formally this follows from $\Gamma_\fa=G^{\sigma_\fa-N}$, so its content is
 the compatibility of the choices of $h$ for $\fa$ and $\fc$. It is a cheap
 consistency check, not strong evidence.
 
-\emph{Distribution relation in the conductor.} Let $\fq$ be a prime not
-dividing $\ff\fa$, $\ff'=\ff\fq$, and $S'=S\cup\{\fq\}$. The Rubin--Stark norm
+\emph{Distribution relation in the conductor.} Let $\fq\ne\fa$ be a prime, $\ff'=\ff\fq$, and $S'=S\cup\{\fq\}$. The Rubin--Stark norm
 relation $N_{k(\ff')/k(\ff)}\epsilon'_T=\epsilon_T^{\,1-\sigma_\fq^{-1}}$ gives,
 for every $\fb$,
 \[
@@ -134,8 +136,12 @@ for every $\fb$,
   =\frac{\Gamma_\fa(\ff\fb^{-1})}{\Gamma_\fa\bigl(\ff\fq\fb^{-1}\bigr)} ,
 \]
 the product over the classes of $\mathrm{Cl}_k^+(\ff')$ above the class of
-$\fb$ in $\mathrm{Cl}_k^+(\ff)$. If $\fq\mid\ff$ already, the denominator is
-absent. This is the analogue of the distribution relations of Siegel units.
+$\fb$ in $\mathrm{Cl}_k^+(\ff)$. If $\fq\mid\ff$ already, then $S'=S$, the norm
+relation has no Euler factor, and the denominator is absent. The ideal
+$\fb\fq^{-1}$ in the denominator is not integral, so Conjecture~R as stated
+does not cover it: read $\Gamma_\fa(\ff\fq\fb^{-1})$ as
+$\Gamma_\fa(\ff\fb''^{-1})$ for an integral $\fb''$ prime to $\ff\fa$ in the
+class of $\fb\fq^{-1}$ in $\mathrm{Cl}_k^+(\ff)$. This is the analogue of the distribution relations of Siegel units.
 It is \emph{not} formal: the two sides use lattices of different conductors.
 Which of $\sigma_\fq^{\pm1}$ appears depends on conventions that a numerical
 test settles at once.
@@ -161,7 +167,12 @@ Conjecture~R given that $\epsilon_0$ is the Stark unit, which is
 proved up to the phase under GRH. With $W=2$ the congruence is a weak test
 there; the cyclotomic cases, with $W$ up to $30$, are the strong ones.
 
-Not yet tested: the distribution relation; the dependence on $\fa$ beyond
+The distribution relation holds to $10^{-33}$ for $d_k=-108$, in a case
+with one class of $\mathrm{Cl}_k^+(\ff')$ above each class of
+$\mathrm{Cl}_k^+(\ff)$, so a weak test; a case with larger fibres has yet
+to be run.
+
+Not yet tested: the dependence on $\fa$ beyond
 the pairs of the paper's Section~7.2; and the DTvW fields where $K\ne k(\ff)$
 ($d_k=-588,-676,-980$), where Conjecture~R concerns $k(\ff)$ and $\epsilon_0$
 should be a norm.
@@ -183,7 +194,8 @@ should be a norm.
   units for complex cubic fields}, arXiv:2311.04110.
 \bibitem{Rubin} K.~Rubin, \emph{A Stark conjecture ``over $\Z$'' for abelian
   $L$-functions with multiple zeros}, Ann.\ Inst.\ Fourier \textbf{46} (1996).
-\bibitem{Zhang} R.~Zhang, \emph{Stark conjectures for complex cubic fields},
+\bibitem{Zhang} R.~Zhang, \emph{Stark units and cyclotomic Iwasawa theory
+  over complex cubic fields},
   arXiv:2611.33349.
 \end{thebibliography}
 \end{document}
