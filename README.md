@@ -76,7 +76,9 @@ that version.
   table, under GRH for the class groups and units. `notes/stark_abs_1083.m`
   does d_k = -1083, `notes/stark_abs_dtvw58.m` all 58 fields, and
   `notes/stark_abs_k_cert.m` certifies h_k = 3 and the fundamental unit of
-  each base field without GRH. `notes/reciprocity_law.tex` is a draft
+  each base field without GRH. `notes/reciprocity_distribution.m` tests
+  the distribution relation predicted by Conjecture R in six cases (output
+  in `notes/reciprocity_distribution.txt`). `notes/reciprocity_law.tex` is a draft
   conjecture fixing the root of unity in BCG's conjecture.
 - `old_code.m`: earlier code, kept for reference.
 
@@ -98,6 +100,7 @@ magma -b table_hilbert_cyclotomic.m < /dev/null  # about 65 min
 magma -b notes/stark_abs_1083.m < /dev/null    # about 3 s
 magma -b notes/stark_abs_dtvw58.m < /dev/null  # a few minutes
 magma -b notes/stark_abs_k_cert.m < /dev/null  # about 1 s
+magma -b notes/reciprocity_distribution.m < /dev/null  # about 7 min
 
 pip install python-flint
 magma -b certify_dasgupta.m < /dev/null

@@ -167,10 +167,32 @@ Conjecture~R given that $\epsilon_0$ is the Stark unit, which is
 proved up to the phase under GRH. With $W=2$ the congruence is a weak test
 there; the cyclotomic cases, with $W$ up to $30$, are the strong ones.
 
-The distribution relation holds to $10^{-33}$ for $d_k=-108$, in a case
-with one class of $\mathrm{Cl}_k^+(\ff')$ above each class of
-$\mathrm{Cl}_k^+(\ff)$, so a weak test; a case with larger fibres has yet
-to be run.
+The distribution relation holds, to the working precision of $40$ digits,
+in the six cases below, each with $2$ to $4$ classes of $\mathrm{Cl}_k^+(\ff')$
+above each class of $\mathrm{Cl}_k^+(\ff)$. The script is
+\texttt{reciprocity\_distribution.m} in \texttt{notes}, with its output
+alongside; it runs in about $7$ minutes.
+\begin{center}
+\begin{tabular}{rrrcccl}
+\toprule
+$d_k$ & $N\ff$ & $N\fq$ & order of $\fq$ in $\mathrm{Cl}_k^+(\ff)$ & fibre & $N\fa$ & largest $|\mathrm{lhs}/\mathrm{rhs}-1|$\\
+\midrule
+$-108$ & $9$ & $3$ & ($\fq\mid\ff$) & $3$ & $5$ & $2\cdot10^{-36}$\\
+$-107$ & $7$ & $4$ & $2$ & $3$ & $5$ & $10^{-35}$\\
+$-335$ & $5$ & $5$ & $4$ & $2$ & $11$ & $3\cdot10^{-36}$\\
+$-175$ & $5$ & $7$ & $4$ & $2$ & $13$ & $3\cdot10^{-27}$\\
+$-175$ & $5$ & $13$ & $4$ & $3$ & $7$ & $2\cdot10^{-28}$\\
+$-335$ & $5$ & $13$ & $4$ & $4$ & $11$ & $7\cdot10^{-26}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The test discriminates: in every class, comparing the product with
+$\Gamma_\fa(\ff\fb^{-1})$ alone, or with $\Gamma_\fa$ at a wrong class, misses
+by order $1$ or more. When $\fq$ has order $4$ the relation also fixes the
+direction of the correction factor: with $\fb\fq$ in place of $\fb\fq^{-1}$
+it fails in every class, by between $0.6$ and $4\cdot10^4$. The smaller
+residuals for $-175$ and $-335$ come from the size of the $\Gamma$ values
+there.
 
 Not yet tested: the dependence on $\fa$ beyond
 the pairs of the paper's Section~7.2; and the DTvW fields where $K\ne k(\ff)$
