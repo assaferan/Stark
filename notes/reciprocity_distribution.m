@@ -7,12 +7,14 @@
 // controls: the product against Gamma_a at a wrong class and, when q does not
 // divide f, against Gamma_a(f b^-1) alone (when q | f that is the relation
 // itself). At 40 digits the relation holds to at least 25 digits; the lost
-// digits are cancellation, and fall in step at higher precision. The variant
-// and the controls fail by order 1 or more.
+// digits are cancellation, and fall in step at higher precision. The controls
+// fail by order 1 or more, and so does the variant when q has order greater
+// than 2 in Cl_k^+(f) (for order 2, b q = b q^-1 and the variant is the relation).
 // Run: magma -b notes/reciprocity_distribution.m < /dev/null   (about 7 min)
 // Output: notes/reciprocity_distribution.txt.
 import "elliptic_gamma.m" : EllipticGammaValue;   // run from the repository root
 SetColumns(0);
+SetSeed(1);   // the choices of lambda and of class representatives are random; fix them
 _<x> := PolynomialRing(Rationals());
 procedure Dist(k, f, q, Na)
   T0 := Cputime();

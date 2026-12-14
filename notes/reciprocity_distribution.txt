@@ -2,17 +2,17 @@
 fibre 3, order of q in Cl+(f) - (q | f)
 d_k = -108, N(f) = 9, N(q) = 3 (q | f: true), |Cl+(f)| = 2, |Cl+(f')| = 6, N(a) = 5
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 1.06
-  class [ 0 ]: |lhs/Gamma(b) - 1| = 5.22E-37
+  class [ 0 ]: |lhs/Gamma(b) - 1| = 6.16E-37
   control, class [ 1 ]: |lhs/Gamma(wrong class) - 1| = 4.10
-  class [ 1 ]: |lhs/Gamma(b) - 1| = 5.51E-37
-  1.420 s
+  class [ 1 ]: |lhs/Gamma(b) - 1| = 1.83E-36
+  1.360 s
 fibre 3, order of q in Cl+(f) 2
 d_k = -107, N(f) = 7, N(q) = 4 (q | f: false), |Cl+(f)| = 2, |Cl+(f')| = 6, N(a) = 5
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 0.925; |lhs/Gamma(b) - 1| = 1.22
   class [ 0 ]: with b q^-1: 9.36E-36;  with b q: 9.36E-36
   control, class [ 1 ]: |lhs/Gamma(wrong class) - 1| = 10.0; |lhs/Gamma(b) - 1| = 2.70
   class [ 1 ]: with b q^-1: 4.97E-36;  with b q: 4.97E-36
-  2.220 s
+  2.010 s
 fibre 2, order of q in Cl+(f) 4
 d_k = -335, N(f) = 5, N(q) = 5 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 8, N(a) = 11
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 1.01; |lhs/Gamma(b) - 1| = 1.07
@@ -23,7 +23,7 @@ d_k = -335, N(f) = 5, N(q) = 5 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 8, N(a)
   class [ 2 ]: with b q^-1: 2.12E-36;  with b q: 69.2
   control, class [ 3 ]: |lhs/Gamma(wrong class) - 1| = 8.89; |lhs/Gamma(b) - 1| = 1.01
   class [ 3 ]: with b q^-1: 1.64E-36;  with b q: 1.00
-  2.430 s
+  2.170 s
 fibre 2, order of q in Cl+(f) 4
 d_k = -175, N(f) = 5, N(q) = 7 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 8, N(a) = 13
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 1.70; |lhs/Gamma(b) - 1| = 6.18
@@ -34,7 +34,7 @@ d_k = -175, N(f) = 5, N(q) = 7 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 8, N(a)
   class [ 2 ]: with b q^-1: 1.83E-31;  with b q: 0.992
   control, class [ 3 ]: |lhs/Gamma(wrong class) - 1| = 8.32E3; |lhs/Gamma(b) - 1| = 39.2
   class [ 3 ]: with b q^-1: 1.32E-30;  with b q: 1.55E3
-  24.860 s
+  23.600 s
 fibre 3, order of q in Cl+(f) 4
 d_k = -175, N(f) = 5, N(q) = 13 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 12, N(a) = 7
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 1.02; |lhs/Gamma(b) - 1| = 1.63
@@ -45,7 +45,7 @@ d_k = -175, N(f) = 5, N(q) = 13 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 12, N(
   class [ 2 ]: with b q^-1: 1.81E-31;  with b q: 1.54
   control, class [ 3 ]: |lhs/Gamma(wrong class) - 1| = 2.57; |lhs/Gamma(b) - 1| = 1.02
   class [ 3 ]: with b q^-1: 1.90E-31;  with b q: 1.01
-  46.450 s
+  43.750 s
 fibre 4, order of q in Cl+(f) 4
 d_k = -335, N(f) = 5, N(q) = 13 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 16, N(a) = 11
   control, class [ 0 ]: |lhs/Gamma(wrong class) - 1| = 0.812; |lhs/Gamma(b) - 1| = 8.89
@@ -56,4 +56,4 @@ d_k = -335, N(f) = 5, N(q) = 13 (q | f: false), |Cl+(f)| = 4, |Cl+(f')| = 16, N(
   class [ 2 ]: with b q^-1: 6.27E-26;  with b q: 1.01
   control, class [ 3 ]: |lhs/Gamma(wrong class) - 1| = 2.97E5; |lhs/Gamma(b) - 1| = 190.
   class [ 3 ]: with b q^-1: 9.56E-32;  with b q: 3.59E4
-  337.700 s
+  318.370 s
