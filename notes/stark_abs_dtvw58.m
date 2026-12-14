@@ -152,7 +152,7 @@ res := Max([Abs(c) : c in Eltseq(Matrix(RealField(prec), A)*lg - Matrix(RealFiel
 ratio6 := (hK*hk*wH*wM)/(hH*hM*W*wk) * Q0; ratio3 := (hM*wk)/(hk*wM) * Q30;
 printf "#%o d_k=%o dimS=%o hK=%o hM=%o | ratio6 = %o, ratio3 = %o, R_chi3 > 0 at DTvW place: %o | resid %o | %o s\n", num, dk, Dimension(Ssp), hK, hM, ratio6, ratio3, chi3sign, RealField(4)!res, Cputime(T0);
 // a failed check is reported and counted, and the run continues; see the summary at the end
-if Dimension(Ssp) ne 12 or ratio6 ne 1 or ratio3 ne 1 or res ge 10^-40 or chi3sign eq "FALSE" or hk ne 3 or hH ne 1 then
+if Dimension(Ssp) ne 12 or ratio6 ne 1 or ratio3 ne 1 or res ge 10^-40 or chi3sign eq "FALSE" or (num eq 57) ne (chi3sign eq "no matching place") or hk ne 3 or hH ne 1 then
   printf "#%o: CHECK FAILED\n", num; Append(~fails, num); return;
 end if;
 Append(~tally, <hK, hM>);
@@ -161,8 +161,9 @@ end procedure;
 // table_hilbert_cyclotomic.m and certify_table.m (for example, there 34 is
 // x^3 - x^2 - 2*x - 20). One of the two numberings disagrees with DTvW's
 // table; check it against the paper before citing these entries by number.
-// The transcribed z of entry 57 has imaginary part "-11." as below: check it
-// against the paper as well.
+// Entry 57's z, -13.444 - 11. i, is as printed in the paper (checked on the
+// rendered page) and matches no place; the check above requires that entry 57,
+// and only entry 57, falls back to a place with R_chi3 > 0.
 fails := []; tally := [];
 Exact(~fails, ~tally, 1, -588, x^3 - x^2 + 5*x + 1, -g, 3*b^5 - 5*b^4 + 2*b^3 + 4*b^2 + b, -13*b^5 + 17*b^4 + 2*b^3 - 28*b^2 + b - 8, -0.0047943, 0.000868081);
 Exact(~fails, ~tally, 2, -648, x^3 - 3*x - 10, (g^2 - g - 4)/2, (b^5 - b^4 - 2*b^3 + 2*b^2 + 7*b - 3)/4, (2*b^5 + b^4 - 6*b^3 + 8*b + 3)/2, -0.0743044, -0.411254);

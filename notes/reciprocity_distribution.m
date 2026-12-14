@@ -4,12 +4,14 @@
 // with f' = f q, the product over the classes of Cl_k^+(f') above the class of b
 // in Cl_k^+(f). For each class b this prints |lhs/rhs - 1| for the relation
 // ("with b q^-1"), for the relation with q in place of q^-1 ("with b q"), and
-// two controls: the product against Gamma_a(f b^-1) alone, and against
-// Gamma_a at a wrong class. The relation holds to the working precision
-// (40 digits); the variants and controls fail by order 1 or more.
+// controls: the product against Gamma_a at a wrong class and, when q does not
+// divide f, against Gamma_a(f b^-1) alone (when q | f that is the relation
+// itself). At 40 digits the relation holds to at least 25 digits; the lost
+// digits are cancellation, and fall in step at higher precision. The variant
+// and the controls fail by order 1 or more.
 // Run: magma -b notes/reciprocity_distribution.m < /dev/null   (about 7 min)
 // Output: notes/reciprocity_distribution.txt.
-import "../elliptic_gamma.m" : EllipticGammaValue;
+import "elliptic_gamma.m" : EllipticGammaValue;   // run from the repository root
 SetColumns(0);
 _<x> := PolynomialRing(Rationals());
 procedure Dist(k, f, q, Na)
@@ -47,7 +49,11 @@ procedure Dist(k, f, q, Na)
     g := EllipticGammaValue(f, repf(c), aa, xk, xR);
     cw := [e : e in R | e ne c][1];   // a wrong class
     gw := EllipticGammaValue(f, repf(cw), aa, xk, xR);
-    printf "  control, class %o: |lhs/Gamma(wrong class) - 1| = %o; |lhs/Gamma(b) - 1| = %o\n", Eltseq(c), ChangePrecision(Abs(lhs/gw - 1), 3), ChangePrecision(Abs(lhs/g - 1), 3);
+    if f subset q then
+      printf "  control, class %o: |lhs/Gamma(wrong class) - 1| = %o\n", Eltseq(c), ChangePrecision(Abs(lhs/gw - 1), 3);
+    else
+      printf "  control, class %o: |lhs/Gamma(wrong class) - 1| = %o; |lhs/Gamma(b) - 1| = %o\n", Eltseq(c), ChangePrecision(Abs(lhs/gw - 1), 3), ChangePrecision(Abs(lhs/g - 1), 3);
+    end if;
     if f subset q then
       printf "  class %o: |lhs/Gamma(b) - 1| = %o\n", Eltseq(c), ChangePrecision(Abs(lhs/g - 1), 3);
     else
