@@ -97,7 +97,7 @@ eps := Roots(gK)[1][1];
 ce := Vector(Rationals(), coords(eps));
 orbG := orbitsOf(Gk); wset := [o : o in orbG | #o eq 6][1];   // places above the complex place of k
 lg := Matrix(RealField(prec), [[ (2*Log(Abs(Conjugates(u : Precision := prec)[pl[p]]))) : p in [1..9]] : u in basis]);
-// choose w with R_{chi^3}(lambda) > 0, the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k)
+// the sign of R_{chi^3}(lambda) at w, to compare with the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k) > 0
 Rchi3at := func<p | -(&+[ (-1)^j * (&+[ (ce*A^j)[i]*lg[i, p] : i in [1..r]]) : j in [0..5]])/W>;
 // DTvW's distinguished place: where eps_0 takes their printed value z (6 digits), up to conjugation.
 // Moving w by sigma^2 keeps the sign of R_{chi^3} but multiplies R_chi by a cube root of unity,

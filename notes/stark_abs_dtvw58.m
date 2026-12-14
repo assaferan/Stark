@@ -98,14 +98,14 @@ if not IsUnit(OK!eps) then printf "#%o: root of g not a unit\n", num; Append(~fa
 ce := Vector(Rationals(), coords(eps));
 orbG := orbitsOf(Gk); wset := [o : o in orbG | #o eq 6][1];   // places above the complex place of k
 lg := Matrix(RealField(prec), [[ (2*Log(Abs(Conjugates(u : Precision := prec)[pl[p]]))) : p in [1..9]] : u in basis]);
-// choose w with R_{chi^3}(lambda) > 0, the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k)
+// the sign of R_{chi^3}(lambda) at w, to compare with the sign of L'(0,chi^3) = (h_M R_M/w_M)/(h_k R_k/w_k) > 0
 Rchi3at := func<p | -(&+[ (-1)^j * (&+[ (ce*A^j)[i]*lg[i, p] : i in [1..r]]) : j in [0..5]])/W>;
 // w is DTvW's distinguished place: where eps_0 takes their printed value z (6 digits), up to
 // conjugation. The sign condition R_{chi^3} > 0 alone fixes w only up to sigma^2, which multiplies
 // R_chi by a cube root of unity; here it is checked at DTvW's place.
 CCp := ComplexField(prec); zD := CCp!zre + CCp!zim*CCp.1;
 epsv := Conjugates(eps : Precision := prec);
-wD := [p : p in wset | Min(Abs(epsv[pl[p]] - zD), Abs(ComplexConjugate(epsv[pl[p]]) - zD)) lt 10^-3*Abs(zD)];
+wD := [p : p in wset | Min(Abs(epsv[pl[p]] - zD), Abs(ComplexConjugate(epsv[pl[p]]) - zD)) lt 10^-4*Abs(zD)];
 if #wD eq 1 then
   w := wD[1]; chi3sign := Rchi3at(w) gt 0 select "true" else "FALSE";
 else
