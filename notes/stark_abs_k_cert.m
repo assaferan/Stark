@@ -1,0 +1,83 @@
+// Unconditional certificates for the 58 base fields k of Dummit-Tangedal-van Wamelen:
+// the class number h_k = 3 (Proof := "Full") and the fundamental unit (Artin's inequality).
+SetColumns(0); _<x> := PolynomialRing(Rationals());
+// Unconditional certificate for the fundamental unit of a complex cubic field k:
+// Artin: |d_k| < 4 eps^3 + 24 for the fundamental unit eps > 1 (real embedding).
+// If the computed unit u > 1 equals eps^m, then m <= log u / log B, B = ((|d|-24)/4)^(1/3);
+// so u is fundamental unless it is a p-th power for a prime p <= that bound.
+bad := 0; maxm := 0; badh := 0;
+procedure Cert(t, ~bad, ~maxm)
+  k := NumberField(t); Ok := Integers(k); d := Discriminant(Ok);
+  U, mU := UnitGroup(Ok); assert Ngens(U) eq 2;
+  u := k!mU(U.2);
+  r := [i : i in [1..3] | Abs(Im(Conjugates(k.1)[i])) lt 10^-20][1];
+  ur := Real(Conjugates(u)[r]);
+  if ur lt 0 then u := -u; ur := -ur; end if;
+  if ur lt 1 then u := u^-1; ur := 1/ur; end if;
+  B := ((Abs(d) - 24)/4)^(1/3);
+  m := Floor(Log(ur)/Log(B));
+  maxm := Max(maxm, m);
+  for p in PrimesUpTo(Max(m, 1)) do
+    if IsPower(u, p) or IsPower(-u, p) then bad +:= 1; printf "%o: unit is a %o-th power\n", t, p; end if;
+  end for;
+end procedure;
+O := Integers(NumberField(x^3 - x^2 + 5*x + 1)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -588 then badh +:= 1; end if; Cert(x^3 - x^2 + 5*x + 1, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - 3*x - 10)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -648 then badh +:= 1; end if; Cert(x^3 - 3*x - 10, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - x^2 - 4*x + 12)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -676 then badh +:= 1; end if; Cert(x^3 - x^2 - 4*x + 12, ~bad, ~maxm);
+O := Integers(NumberField(x^3 + 6*x - 1)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -891 then badh +:= 1; end if; Cert(x^3 + 6*x - 1, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - x^2 + 5*x - 6)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -931 then badh +:= 1; end if; Cert(x^3 - x^2 + 5*x - 6, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - x^2 + 5*x - 13)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -980 then badh +:= 1; end if; Cert(x^3 - x^2 + 5*x - 13, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - x^2 - 6*x - 12)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1083 then badh +:= 1; end if; Cert(x^3 - x^2 - 6*x - 12, ~bad, ~maxm);
+O := Integers(NumberField(x^3 - x^2 - 2*x - 6)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1176 then badh +:= 1; end if; Cert(x^3 - x^2 - 2*x - 6, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+x-7)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1228 then badh +:= 1; end if; Cert(x^3-x^2+x-7, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+7*x-1)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1228 then badh +:= 1; end if; Cert(x^3-x^2+7*x-1, ~bad, ~maxm);
+O := Integers(NumberField(x^3+4*x-6)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1228 then badh +:= 1; end if; Cert(x^3+4*x-6, ~bad, ~maxm);
+O := Integers(NumberField(x^3-7)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1323 then badh +:= 1; end if; Cert(x^3-7, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+x+21)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1356 then badh +:= 1; end if; Cert(x^3-x^2+x+21, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+11*x+1)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1356 then badh +:= 1; end if; Cert(x^3-x^2+11*x+1, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+3*x-15)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1356 then badh +:= 1; end if; Cert(x^3-x^2+3*x-15, ~bad, ~maxm);
+O := Integers(NumberField(x^3-3*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1620 then badh +:= 1; end if; Cert(x^3-3*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-6*x-10)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1836 then badh +:= 1; end if; Cert(x^3-6*x-10, ~bad, ~maxm);
+O := Integers(NumberField(x^3+6*x-6)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1836 then badh +:= 1; end if; Cert(x^3+6*x-6, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+5*x+15)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -1960 then badh +:= 1; end if; Cert(x^3-x^2+5*x+15, ~bad, ~maxm);
+O := Integers(NumberField(x^3-26)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2028 then badh +:= 1; end if; Cert(x^3-26, ~bad, ~maxm);
+O := Integers(NumberField(x^3-10*x-15)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2075 then badh +:= 1; end if; Cert(x^3-10*x-15, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+7*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2075 then badh +:= 1; end if; Cert(x^3-x^2+7*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-3*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2075 then badh +:= 1; end if; Cert(x^3-x^2-3*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+3*x+17)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2188 then badh +:= 1; end if; Cert(x^3-x^2+3*x+17, ~bad, ~maxm);
+O := Integers(NumberField(x^3-8*x-20)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2188 then badh +:= 1; end if; Cert(x^3-8*x-20, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+7*x-19)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2188 then badh +:= 1; end if; Cert(x^3-x^2+7*x-19, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-2*x-27)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2303 then badh +:= 1; end if; Cert(x^3-x^2-2*x-27, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+12*x+8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2548 then badh +:= 1; end if; Cert(x^3-x^2+12*x+8, ~bad, ~maxm);
+O := Integers(NumberField(x^3+7*x-7)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2695 then badh +:= 1; end if; Cert(x^3+7*x-7, ~bad, ~maxm);
+O := Integers(NumberField(x^3-20)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2700 then badh +:= 1; end if; Cert(x^3-20, ~bad, ~maxm);
+O := Integers(NumberField(x^3-12*x-19)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2835 then badh +:= 1; end if; Cert(x^3-12*x-19, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+13*x+7)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2888 then badh +:= 1; end if; Cert(x^3-x^2+13*x+7, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+5*x+8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2891 then badh +:= 1; end if; Cert(x^3-x^2+5*x+8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-9*x+36)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2891 then badh +:= 1; end if; Cert(x^3-x^2-9*x+36, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-2*x-20)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -2891 then badh +:= 1; end if; Cert(x^3-x^2-2*x-20, ~bad, ~maxm);
+O := Integers(NumberField(x^3+8*x-6)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3020 then badh +:= 1; end if; Cert(x^3+8*x-6, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+9*x+1)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3020 then badh +:= 1; end if; Cert(x^3-x^2+9*x+1, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-x+11)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3020 then badh +:= 1; end if; Cert(x^3-x^2-x+11, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+9*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3299 then badh +:= 1; end if; Cert(x^3-x^2+9*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3+2*x-11)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3299 then badh +:= 1; end if; Cert(x^3+2*x-11, ~bad, ~maxm);
+O := Integers(NumberField(x^3-16*x-27)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3299 then badh +:= 1; end if; Cert(x^3-16*x-27, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+3*x+10)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3299 then badh +:= 1; end if; Cert(x^3-x^2+3*x+10, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+12*x-20)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3332 then badh +:= 1; end if; Cert(x^3-x^2+12*x-20, ~bad, ~maxm);
+O := Integers(NumberField(x^3-12*x-28)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3564 then badh +:= 1; end if; Cert(x^3-12*x-28, ~bad, ~maxm);
+O := Integers(NumberField(x^3+6*x-10)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3564 then badh +:= 1; end if; Cert(x^3+6*x-10, ~bad, ~maxm);
+O := Integers(NumberField(x^3-35)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3675 then badh +:= 1; end if; Cert(x^3-35, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-9*x+29)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3724 then badh +:= 1; end if; Cert(x^3-x^2-9*x+29, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-9*x-13)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3724 then badh +:= 1; end if; Cert(x^3-x^2-9*x-13, ~bad, ~maxm);
+O := Integers(NumberField(x^3+15*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3807 then badh +:= 1; end if; Cert(x^3+15*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+8*x+20)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3896 then badh +:= 1; end if; Cert(x^3-x^2+8*x+20, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+16*x-8)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3896 then badh +:= 1; end if; Cert(x^3-x^2+16*x-8, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+9*x+19)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3896 then badh +:= 1; end if; Cert(x^3-x^2+9*x+19, ~bad, ~maxm);
+O := Integers(NumberField(x^3+2*x-24)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -3896 then badh +:= 1; end if; Cert(x^3+2*x-24, ~bad, ~maxm);
+O := Integers(NumberField(x^3-8*x-15)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -4027 then badh +:= 1; end if; Cert(x^3-8*x-15, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-7*x-12)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -4027 then badh +:= 1; end if; Cert(x^3-x^2-7*x-12, ~bad, ~maxm);
+O := Integers(NumberField(x^3-37)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -4107 then badh +:= 1; end if; Cert(x^3-37, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2+7*x-13)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -4300 then badh +:= 1; end if; Cert(x^3-x^2+7*x-13, ~bad, ~maxm);
+O := Integers(NumberField(x^3-x^2-13*x+27)); if #ClassGroup(O : Proof := "Full") ne 3 or Discriminant(O) ne -4300 then badh +:= 1; end if; Cert(x^3-x^2-13*x+27, ~bad, ~maxm);
+printf "58 base fields: fundamental unit %o failures (exponent bound <= %o); class number 3 with Proof := Full: %o failures\n", bad, maxm, badh;
+quit;
