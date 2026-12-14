@@ -4,9 +4,15 @@
 //
 // For each field, with K = kLF and S as there, this prints the DTvW number,
 // d_k, the polynomial of k, the primes under S, the minimal polynomial of uR
-// over Q, the characteristic polynomial over k of uC in K^+ = H_k (cubic, or
-// linear when uC lies in k), the minimal polynomial of uC over Q, and the
-// time. Output: table_rank2_units.txt.
+// over Q, the minimal polynomial over k of uC in K^+ = H_k (cubic, or linear
+// when uC lies in k), the minimal polynomial of uC over Q, and the time.
+// Output: table_rank2_units.txt.
+//
+// uC = 1 for the 11 fields where every L''_S(0, chi) vanishes in
+// table_hilbert_cyclotomic.txt (a finite place of S splits completely, as in
+// Remark 3.12). Entry 12 (d_k = -1323) is the one field where uC lies in k
+// without being 1: uC = eta^-6 for DTvW's eta = 2 - 7^(1/3). For entry 28
+// (d_k = -2548), uR = 1 as well: 13 = -1 mod 7 splits completely in L.
 import "thm_a.m" : ThmBUnits;
 SetColumns(0);
 _<x> := PolynomialRing(Rationals());
@@ -30,13 +36,18 @@ for entry in fields do
   num, dk, t := Explode(entry);
   T0 := Cputime();
   k := NumberField(t);
+  assert Discriminant(Integers(k)) eq dk;
   H := AbsoluteField(NumberField(HilbertClassField(k)));
-  L := [S[1] : S in Subfields(H, 3) | IsNormal(S[1])][1];
+  Ls := [S[1] : S in Subfields(H, 3) | IsNormal(S[1])];
+  assert #Ls eq 1;
+  L := Ls[1];
   F := QuadraticField(dk);
   K := OptimizedRepresentation(AbsoluteField(NumberField([t, DefiningPolynomial(L), DefiningPolynomial(F)])));
+  assert Degree(K) eq 18;
   SigmaQ := PrimeDivisors(Integers()!Discriminant(Integers(K)));
   ok, embk := IsSubfield(k, K); assert ok;
   uR, uC, gamma, eps, data := ThmBUnits(K, embk(k.1), SigmaQ);
+  // the distinct conjugates of uC over k, so Pk is its minimal polynomial
   conj := SetToSequence({data`act(g, uC) : g in data`Gk});
   _<X> := PolynomialRing(K);
   P := &*[X - c : c in conj];

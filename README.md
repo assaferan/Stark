@@ -73,7 +73,7 @@ that version.
   (Remark 3.12).
 - `table_rank2_units.m`: the Theorem B units uR and uC for the same 28
   fields, written out in full (minimal polynomials over Q, and the
-  characteristic polynomial of uC over k). The output is in
+  minimal polynomial of uC over k). The output is in
   `table_rank2_units.txt`.
 - `old_code.m`: earlier code, kept for reference.
 

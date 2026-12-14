@@ -1,5 +1,5 @@
 # Output of table_rank2_units.m (Magma V2.30-1), one row per field:
-# DTvW number | d_k | polynomial of k | primes under S | minimal polynomial of uR | characteristic polynomial of uC over k | minimal polynomial of uC over Q | time
+# DTvW number | d_k | polynomial of k | primes under S | minimal polynomial of uR | minimal polynomial of uC over k | minimal polynomial of uC over Q | time
 1 | -588 | x^3 - x^2 + 5*x + 1 | S above [ 2, 3, 7 ] | uR: x^3 - 10*x^2 + 17*x - 1 | uC over k: y^3 + (-34846*k.1^2 + 41534*k.1 - 182095)*y^2 + (1938*k.1^2 - 2166*k.1 + 9743)*y - 1 | uC over Q: x^9 - 191137*x^8 - 33977424*x^7 - 1867406932*x^6 + 4416462098*x^5 - 36818366998*x^4 + 1839927720*x^3 + 5828300*x^2 + 9621*x - 1 | 9.000 s
 2 | -648 | x^3 - 3*x - 10 | S above [ 2, 3 ] | uR: x^3 - 6*x^2 + 9*x - 1 | uC over k: y^3 + (-k.1^2 - 4*k.1 - 6)*y^2 + (3*k.1 + 3)*y - 1 | uC over Q: x^9 - 24*x^8 + 30*x^7 - 83*x^6 + 489*x^5 - 687*x^4 + 201*x^3 - 24*x^2 + 9*x - 1 | 7.440 s
 3 | -676 | x^3 - x^2 - 4*x + 12 | S above [ 2, 13 ] | uR: x^3 - 9*x^2 + 14*x - 1 | uC over k: y^3 + (-3*k.1^2 + 14*k.1 - 29)*y^2 + (7*k.1^2 - 20*k.1 + 18)*y - 1 | uC over Q: x^9 - 100*x^8 + 1606*x^7 - 8243*x^6 - 6091*x^5 + 11157*x^4 + 10837*x^3 + 1500*x^2 + 97*x - 1 | 9.460 s
