@@ -8,10 +8,10 @@
 // when uC lies in k), the minimal polynomial of uC over Q, and the time.
 // Output: table_rank2_units.txt.
 //
-// uC = 1 for the 11 fields where every L''_S(0, chi) vanishes in
-// table_hilbert_cyclotomic.txt (a finite place of S splits completely, as in
-// Remark 3.12). Entry 12 (d_k = -1323) is the one field where uC lies in k
-// without being 1: uC = eta^-6 for DTvW's eta = 2 - 7^(1/3). For entry 28
+// Every L''_S(0, chi) vanishes in table_hilbert_cyclotomic.txt for 12 fields
+// (a finite place of S splits completely, as in Remark 3.12); this only forces
+// uC into k. uC = 1 for 11 of them; entry 12 (d_k = -1323) is the exception,
+// with uC = eta^-6 for DTvW's eta = 2 - 7^(1/3). For entry 28
 // (d_k = -2548), uR = 1 as well: 13 = -1 mod 7 splits completely in L.
 import "thm_a.m" : ThmBUnits;
 SetColumns(0);
