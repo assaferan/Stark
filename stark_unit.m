@@ -113,6 +113,15 @@ function StarkERCF(fraka, frakf, emb_CC)
   u, v, theta, f := StarkERCFData(fraka, frakf, emb_CC);
   theta_CC := emb_CC(theta);
   assert Im(theta_CC) gt 0;
+  // Reduce u, v modulo 1 exactly, before they become floating point. The ray
+  // class representatives can have norm above 10^60, and then so can u and v;
+  // SiegelPhi's own reduction, done in floating point, would lose their
+  // fractional parts (for F = Q(sqrt -11), conductor 13 p_5, StarkCharPoly
+  // returned X^4). Each shift by an integer n multiplies Phi by
+  // (-1)^n exp(+-pi i n w) with w = u or v, and f w is an integer, so the
+  // factor is killed by the power 12 f. certify_stark.py reduces the same way.
+  u -:= Floor(u);
+  v -:= Floor(v);
   return StarkF(f*u, f*v, theta_CC, f);
 end function;
 
