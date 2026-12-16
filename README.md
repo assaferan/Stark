@@ -34,6 +34,16 @@ that version.
   Lemmas 7 and 8. As for Dasgupta's example, this is relative to the ray
   classes and (u, v, theta) triples that Magma exports, which the
   certificate does not re-derive.
+- `certify_choices.py`, `certify_choices.m`: the second half of the
+  certificate. `ThmAUnit` and `ThmBUnits` choose some embeddings and
+  automorphisms by comparing floating-point numbers: the place iota above
+  the complex place of k, iotaR above the real place, the complex
+  conjugation c, tau, the cyclotomic unit u_R, and the root E of the
+  characteristic polynomial. `certify_choices.m` writes
+  `certificates/choices_<n>.json` for the 28 table fields, and
+  `certify_choices.py` proves each choice with ball arithmetic, from the
+  isolated roots of the defining polynomial of K and, for E, the Stark
+  certificate of the same field.
 - `test_stark.m`: Stark units for small abelian extensions, checked against
   L'(0, chi) and Frobenius reciprocity. Needs
   [CHIMP](https://github.com/edgarcosta/CHIMP) next to this repository
@@ -112,4 +122,8 @@ magma -b certify_dasgupta.m < /dev/null
 python3 certify_stark.py certificates/dasgupta.json
 magma -b certify_table.m < /dev/null      # about 2 min
 for f in certificates/table_*.json; do python3 certify_stark.py $f; done
+magma -b certify_choices.m < /dev/null    # about 60 min
+for n in 1 2 3 4 5 6 7 8 12 16 19 20 27 28 29 31 32 33 34 35 43 44 45 46 47 48 49 56; do
+  python3 certify_choices.py certificates/choices_$n.json certificates/table_$n.json
+done
 ```

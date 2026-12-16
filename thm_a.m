@@ -18,7 +18,7 @@
 // Notation: for x in K and a = sum n_g g in Z[Gal(K/k)], x^a is
 // prod g(x)^n_g; group ring elements are lists of <g, n_g>.
 
-import "stark_unit.m" : StarkUnitInK;
+import "stark_unit.m" : StarkUnitInK, StarkCosetData;
 
 function GroupRingApply(act, x, a)
   // the empty product (a = 0) is 1
@@ -53,6 +53,11 @@ function FrobeniusAt(gs, act, OK, P, q)
   assert #fr eq 1;
   return fr[1];
 end function;
+
+// The data ThmAUnit returns with eps: see there. g, h, beta_k and emb are
+// what WriteChoiceCertificate needs (iota = emb o g^-1, iotaR = iota o h).
+ThmAData := recformat<iota, e, c, tau, eTheta, epsF, beta, act, G, mG, Gk,
+                      g, h, beta_k, emb, E, triv, rF>;
 
 // Returns eps, the Stark unit for (K/k, S, w), and a record of the data:
 // iota (an embedding K -> CC defining w, above the complex place of k),
@@ -112,11 +117,17 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
       rts := [r[1] : r in Roots(DefiningPolynomial(K), CC)];
       iota := hom<K -> CC | [r : r in rts |
         Abs(Im(hom<K -> CC | r>(beta))) gt 10^-10][1]>;
-      return K!1, rec<recformat<iota, e, c, tau, eTheta, epsF, beta, act, G, mG, Gk> |
+      return K!1, rec<ThmAData |
         iota := iota, e := #TorsionUnitGroup(K), act := act, G := G, mG := mG, Gk := Gk>;
     end if;
   end if;
-  epsF, _, _, emb := StarkUnitInK(Krel : prec := prec);
+  epsF, _, _, emb, Estark := StarkUnitInK(Krel : prec := prec);
+  // the coset of the trivial class, for WriteChoiceCertificate
+  frakfS, cosetsS, JS := StarkCosetData(Krel);
+  rcgS, mS := RayClassGroup(frakfS);
+  JsubS := sub<rcgS | [j @@ mS : j in JS]>;
+  trivS := [i : i in [1..#cosetsS] | (cosetsS[i] @@ mS) in JsubS];
+  assert #trivS eq 1;
   epsF := K!epsF;
   for p in SigmaQ do
     for q in Factorization(p*OF) do
@@ -205,10 +216,52 @@ function ThmAUnit(K, beta, SigmaQ : prec := 50)
   assert IsUnit(OK!eps);
   assert act(c, eps)*eps eq 1;
   assert (u / eps^e)^e eq 1;   // u = xi^-a eps^e
-  return eps, rec<recformat<iota, e, c, tau, eTheta, epsF, beta, act, G, mG, Gk> |
+  return eps, rec<ThmAData |
     iota := iota, e := e, c := c, tau := tau, eTheta := eTheta, epsF := epsF, beta := bt, act := act,
-    G := G, mG := mG, Gk := Gk>;
+    G := G, mG := mG, Gk := Gk, g := g, h := h, beta_k := beta, emb := iota0,
+    E := K!Estark, triv := trivS[1], rF := rF>;
 end function;
+
+// Writes to filename (as JSON) the exact data with which certify_choices.py
+// proves, in ball arithmetic, the choices ThmAUnit and ThmBUnits make by
+// comparing floating-point numbers: iota above the complex place of k, iotaR
+// above the real place, c complex conjugation at iotaR, tau with
+// c w = tau w, and uR the cyclotomic unit at iota. Elements of K are written
+// as polynomials in K.1, automorphisms by the image of K.1. uRdata is false,
+// or <uR, the other candidates, f, H> as in ThmBUnits. The choice of the
+// root E of the characteristic polynomial in StarkUnitInK is checked against
+// the Stark certificate of StarkUnitInK's field (WriteStarkCertificateData).
+procedure WriteChoiceCertificate(K, data, uRdata, filename)
+  q := func<x | Sprintf("\"%o\"", x)>;
+  pol := func<x | "[" cat Join([q(c) : c in Eltseq(K!x)], ", ") cat "]">;
+  act := data`act;
+  autimg := func<g | pol(act(g, K.1))>;
+  z := data`emb(K.1);
+  json := "{\n";
+  json cat:= " \"fK\": [" cat Join([q(c) : c in Eltseq(DefiningPolynomial(K))], ", ") cat "],\n";
+  json cat:= Sprintf(" \"root0\": [%o, %o],\n", q(Real(z)), q(Imaginary(z)));
+  json cat:= " \"auts\": {" cat Join([Sprintf("\"%o\": %o", t[1], autimg(t[2])) :
+    t in [<"ginv", data`g^-1>, <"h", data`h>, <"c", data`c>, <"cinv", data`c^-1>,
+          <"tauinv", data`tau^-1>]], ", ") cat "},\n";
+  json cat:= " \"beta\": " cat pol(data`beta_k) cat ",\n";
+  fk := MinimalPolynomial(data`beta_k);
+  json cat:= " \"fk\": [" cat Join([q(c) : c in Eltseq(fk)], ", ") cat "],\n";
+  json cat:= Sprintf(" \"k_real_places\": %o,\n", Signature(NumberField(fk)));
+  // the root E of the characteristic polynomial chosen in StarkUnitInK, the
+  // index (from 1) of the trivial class among the cosets of the Stark
+  // certificate, and F.1, whose image fixes the embedding of F
+  json cat:= " \"E\": " cat pol(data`E) cat ",\n";
+  json cat:= Sprintf(" \"trivial_coset\": %o,\n", data`triv);
+  json cat:= " \"F1\": " cat pol(data`rF) cat ",\n";
+  if Type(uRdata) eq BoolElt then
+    json cat:= " \"uR\": null\n";
+  else
+    json cat:= Sprintf(" \"uR\": {\"value\": %o, \"others\": [%o], \"f\": %o, \"H\": %o}\n",
+      pol(uRdata[1]), Join([pol(x) : x in uRdata[2]], ", "), uRdata[3], uRdata[4]);
+  end if;
+  json cat:= "}\n";
+  Write(filename, json : Overwrite := true);
+end procedure;
 
 // Tate's criterion: for eps in K, with K/k abelian, mu_W in K and gs the
 // elements of Gal(K/k), K(eps^(1/W))/k is abelian if and only if there are
@@ -297,7 +350,7 @@ end function;
 // satisfies gamma^W_K = uC (Lemma 4.15), where beta^W_K = eps_F^(1 - tau).
 // Returns uR, uC, gamma, the Theorem A unit eps and the data record of
 // ThmAUnit.
-function ThmBUnits(K, beta, SigmaQ : prec := 50)
+function ThmBUnits(K, beta, SigmaQ : prec := 50, cert := "")
   error if #SigmaQ lt 2, "Theorem B needs S above at least two rational primes";
   eps, data := ThmAUnit(K, beta, SigmaQ : prec := prec);
   act := data`act;
@@ -345,6 +398,10 @@ function ThmBUnits(K, beta, SigmaQ : prec := 50)
     uRs := [x : x in cands | Abs(iota(x) - std) lt 10^-20];
     assert #uRs eq 1;
     uR := uRs[1];
+    uRdata := <uR, [x : x in cands | x ne uR], f, H>;
+  end if;
+  if cert ne "" then
+    WriteChoiceCertificate(K, data, assigned uRdata select uRdata else false, cert);
   end if;
   assert IsUnit(OK!uR) and &and[act(g, uR) eq uR : g in GLp];
   return uR, uC, gamma, eps, data;
