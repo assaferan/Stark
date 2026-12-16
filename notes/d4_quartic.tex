@@ -670,31 +670,43 @@ the right-hand side lies in $\Z[i]$. In the example of Section~\ref{sec:ex}, it 
 $\tfrac12(1+i)\cdot2=1+i$ and $\theta=1+g_-$.
 
 \begin{lemma}\label{lem:bernoulli}
-Let $\chi$ be a primitive odd Dirichlet character of order $4$ and odd
+Let $\chi$ be a primitive odd Dirichlet character of order $4$ and
 conductor~$f$. Put $W_\chi=10$ if $f=5$ and $W_\chi=2$ otherwise. Then
 $\tfrac{W_\chi}{2}L(0,\chi)\in(1+i)\Z[i]$.
 \end{lemma}
 
 \begin{proof}
-$L(0,\chi)=-B_{1,\chi}$. The quantity $\tfrac{W_\chi}2B_{1,\chi}$ is integral:
-$B_{1,\chi}$ is integral unless $f$ is a prime power $p^e$ and $\chi=\omega^{-1}$ is
-the inverse Teichm\"uller character, and $pB_{1,\omega^{-1}}$ is
-integral. For an odd quartic character this happens only for $f=5$.
-\todo{precise reference, e.g.\ Washington, Ch.~4.}
-For the divisibility, work in $\Z_{(2)}[i]$. There $f$ is a unit, and every value
-$\chi(a)\in\{\pm1,\pm i\}$ is $\equiv1\pmod{1+i}$. So
+$L(0,\chi)=-B_{1,\chi}$, where $B_{1,\chi}=\frac1f\sum_{0<a<f}a\chi(a)$. The quantity
+$\tfrac{W_\chi}2B_{1,\chi}$ is integral: $B_{1,\chi}$ is integral unless $f$ is a prime
+power $p^e$ and $\chi=\omega^{-1}$ is the inverse Teichm\"uller character, and
+$pB_{1,\omega^{-1}}$ is integral. For an odd quartic character this happens only
+for $f=5$. \todo{precise reference, e.g.\ Washington, Ch.~4.} Since
+$W_\chi/2\in\{1,5\}$ is a unit at $2$, it remains to show that $\pi=1+i$ divides
+$B_{1,\chi}$ in $\Z_{(2)}[i]$.
+
+For $c$ prime to $f$, put $N_c=\sum_{0<a<f}\chi(a)\lfloor ca/f\rfloor\in\Z[i]$. Since $a\mapsto ca$
+permutes the residues prime to $f$,
 \[
-  B_{1,\chi}=\frac1f\sum_{\substack{0<a<f\\(a,f)=1}}a\chi(a)\equiv
-  \frac1f\sum_{\substack{0<a<f\\(a,f)=1}}a=\frac{\varphi(f)}{2}\pmod{1+i}.
+  \overline{\chi(c)}\,B_{1,\chi}=\sum_{0<a<f}\chi(a)\Bigl\{\frac{ca}f\Bigr\}=cB_{1,\chi}-N_c,
+  \qquad\text{so}\qquad \bigl(c-\overline{\chi(c)}\bigr)B_{1,\chi}=N_c.
 \]
-Some prime $p\mid f$ carries a component of $\chi$ of order $4$, so
-$4\mid p-1\mid\varphi(f)$ and $\varphi(f)/2$ is even. The factor $W_\chi/2\in\{1,5\}$ is
-a unit at~$2$.
+Choose $c$ odd with $\chi(c)=\pm i$; this is possible because $\chi$ has order $4$,
+and $c$ can be replaced by $c+f$. Then $c\mp i$ has norm $c^2+1\equiv2\pmod4$, so
+$v_\pi(c-\overline{\chi(c)})=1$. It is enough to show $N_c\equiv0\pmod2$.
+
+Modulo $2$, $\chi(a)\equiv1$ if $\chi(a)=\pm1$ and $\chi(a)\equiv i$ if $\chi(a)=\pm i$. So
+$N_c\equiv\Sigma_1+i\,\Sigma_i$, where $\Sigma_1$ and $\Sigma_i$ are the sums of
+$\lfloor ca/f\rfloor$ over $a$ with $\chi(a)\in\{\pm1\}$ and $\chi(a)\in\{\pm i\}$ respectively. The
+involution $a\mapsto f-a$ preserves both sets, since $\chi(f-a)=-\chi(a)$. It has no
+fixed points, since $f/2$ is not prime to $f$ (and $f>2$). Since $ca/f\notin\Z$,
+\[
+  \Bigl\lfloor\frac{c(f-a)}f\Bigr\rfloor+\Bigl\lfloor\frac{ca}f\Bigr\rfloor=c-1,
+\]
+which is even. So $\Sigma_1$ and $\Sigma_i$ are even.
 \end{proof}
 
 \begin{proposition}\label{prop:theta}
-If $\chi_\Q$ and $\chi_\Q\psi$ have odd conductors, the right-hand side of
-\eqref{eq:theta} lies in $\Z[i]$. Hence $\theta$ exists, and $\varepsilon=u^\theta$
+The right-hand side of \eqref{eq:theta} lies in $\Z[i]$. Hence $\theta$ exists, and $\varepsilon=u^\theta$
 satisfies conditions (i) and (ii) of Stark's conjecture for $(K/k,S,w)$.
 \end{proposition}
 
@@ -707,7 +719,7 @@ absolute value~$1$ at every place of $E$ over $\infty_1$ (Proposition~\ref{prop:
 and every place of $K$ other than those over $w$ lies over~$\infty_1$.
 \end{proof}
 
-For even conductors we have no proof. A survey over all primitive odd quartic
+As a check, a survey over all primitive odd quartic
 $\chi_\Q$ of conductor $\le400$ and real quadratic $\psi$ of discriminant $\le200$
 with $\psi\ne\chi_\Q^2$ (6433 pairs, 77 with $W_K=10$) found the right-hand side of
 \eqref{eq:theta} in $\Z[i]$ every time. In all 1335 pairs with conductor $\le200$ and
@@ -715,18 +727,61 @@ discriminant $\le100$, both $X$ and $Y$ are divisible by $1+i$
 (\texttt{theta\_integrality.py}).
 
 \subsection*{The abelian condition}
-Write $\omega(\sigma)$ for the cyclotomic character mod~$W_K$, chosen odd. If
-$W_K=2$, then $\varepsilon^{\sigma-1}=(u^{g-1})^{\theta}\in E^{\times2}$ by
-Theorem~\ref{thm:general}, so $K(\sqrt\varepsilon)/k$ is abelian and $\varepsilon$ is a
-Stark unit. If $W_K=10$, the same argument gives the $2$-part:
-$\varepsilon^{\sigma-\omega(\sigma)}=\varepsilon^{\sigma-1}\varepsilon^{1-\omega(\sigma)}$ is a square, since
-$1-\omega(\sigma)$ is even. The $5$-part, $\varepsilon^{\sigma_a-a}\in K^{\times5}$, does not
-follow from anything above, and it is the remaining gap.
+We use Kummer theory in the usual form: since $\mu_{W_K}\subset K$ and $K/k$ is
+abelian, $K(\varepsilon^{1/W_K})/k$ is abelian if and only if
+$\varepsilon^{\sigma-\omega(\sigma)}\in K^{\times W_K}$ for every $\sigma\in\Gal(K/k)$. Here
+$\omega(\sigma)\in\Z$ is any integer with $\sigma(\zeta)=\zeta^{\omega(\sigma)}$ for $\zeta\in\mu_{W_K}$.
+We may take $\omega(\sigma)$ odd.
+
+Two facts about $u$ are needed.
+\begin{itemize}
+\item $W_E=2$. A root of unity of $E$ other than $\pm1$ would put $\zeta_5$ in $E$,
+  so $\omega\circ\N$ would lie in $\langle\chi'\rangle$ as a character of $k_2$. But
+  $\chi'^{\pm1}=(\chi_\Q^{\pm1}\circ\N)\lambda_1$ with $\lambda_1$ not a base change from
+  $\Q$, and $\chi'^2=\chi_\Q^2\circ\N$ has order~$2$.
+\item $u^{1+g^2}=\pm1$. Its logarithms are the $\mathbf1$ and $\chi'^2$ components of
+  those of~$u$, which vanish (proof of Proposition~\ref{prop:general}). By
+  Kronecker it is a root of unity in~$E$.
+\end{itemize}
+So $\Z[G]$, with $G=\Gal(E/k_2)$, acts on $u$ modulo $\pm1$ through
+$\bar\chi'\colon\Z[G]/(1+g^2)\cong\Z[i]$. Each $\sigma\in\Gal(K/k)$ acts on $E$ through
+its restriction, with $\bar\chi'(\sigma)=\overline{\chi_\Q(\sigma)}$.
+
+\emph{The $2$-part.} $\varepsilon^{\sigma-\omega(\sigma)}=(u^{\sigma-1})^{\theta}\,\varepsilon^{1-\omega(\sigma)}$.
+The first factor is a square by Theorem~\ref{thm:general}. The second is a
+square since $\omega(\sigma)$ is odd. If $W_K=2$ this finishes the proof.
+
+\emph{The $5$-part when $W_K=10$.} Say $\chi_\Q$ has conductor $5$; the case of
+$\chi_\Q\psi$ is the same with the roles of $X$ and $Y$ exchanged. On
+$\Gal(K/k)$ we have $\psi=1$, since $k_2\subset k$. So the character of $\Gal(K/k)$
+on $\mu_5$ is $\chi_\Q^{\pm1}$, read through $\Gal(K/k)\cong\Gal(L/Q)$. With the
+labelling $\sigma=\sigma_c$, $\sigma_c(\zeta_5)=\zeta_5^c$ we have $\omega(\sigma_c)\equiv c\pmod5$.
+Stickelberger's theorem for $\Q(\zeta_5)$ says $(c-\sigma_c)\vartheta\in\Z[\Gal(\Q(\zeta_5)/\Q)]$,
+where $\vartheta=\sum_a\{a/5\}\sigma_a^{-1}$. Applying $\chi_\Q$ gives
+\[
+  \bigl(c-\overline{\chi_\Q(c)}\bigr)\,B_{1,\chi_\Q}\in\Z[i]\qquad(5\nmid c).
+\]
+Hence
+\[
+  \bar\chi'\bigl((\sigma_c-c)\theta\bigr)
+  =\bigl(\overline{\chi_\Q(c)}-c\bigr)\cdot\tfrac{W_K}{4}L(0,\chi_\Q)L(0,\chi_\Q\psi)
+  =5\cdot Z\cdot\frac{Y}{2},
+\]
+with $Z=(c-\overline{\chi_\Q(c)})B_{1,\chi_\Q}\in\Z[i]$ and $Y=L(0,\chi_\Q\psi)$. Here
+$B_{1,\chi_\Q}=-(3+i)/5$ or its conjugate, which is divisible by $1+i$ at~$2$, so
+$1+i$ divides $Z$. By Lemma~\ref{lem:bernoulli}, it also divides $Y$. So
+$(\sigma_c-c)\theta\equiv5\beta\pmod{1+g^2}$ with $\beta\in\Z[G]$, and
+$\varepsilon^{\sigma_c-c}=\pm(u^\beta)^5$.
+
+Take $c$ odd with $c\equiv\omega(\sigma)\pmod5$. Then $x=\varepsilon^{\sigma-c}$ is a square and,
+up to the sign, which is a $5$th power, also a $5$th power: $x=a^2=b^5$. Then
+$b=(a/b^2)^2$, so $x$ is a $10$th power. In the example of $d_k=-448$,
+$\bar\chi'(\theta)=3i-1$, and $(\bar\chi_\Q(c)-c)(3i-1)$ is $5-5i$, $-10i$ and $-5(3i-1)$
+for $c=2,3,4$.
 
 \begin{theorem}\label{thm:descent}
-Under the hypotheses of Theorem~\ref{thm:general}, assume that $\chi_\Q$ and
-$\chi_\Q\psi$ have odd conductors and that $W_K=2$. Then $\varepsilon=u^\theta$, with
-$\theta$ given by \eqref{eq:theta}, is a Stark unit for $(K/k,S,w)$.
+Under the hypotheses of Theorem~\ref{thm:general}, $\varepsilon=u^\theta$, with $\theta$ given by
+\eqref{eq:theta}, is a Stark unit for $(K/k,S,w)$. This includes $W_K=10$.
 \end{theorem}
 
 \subsection*{An example with $W_K=10$}
@@ -755,9 +810,8 @@ side of \eqref{eq:theta} is $3i-1$. Then:
   condition holds, and it is not trivially satisfied.
 \end{itemize}
 The unit groups are computed under GRH, and the logarithm matching is
-numerical. Here $\chi_\Q\psi$ has even conductor, so
-Proposition~\ref{prop:theta} does not apply as stated, but \eqref{eq:theta} is
-integral anyway.
+numerical. Theorem~\ref{thm:descent} applies, so the unit found is the
+one it predicts.
 
 
 \section{What this suggests}
@@ -784,12 +838,12 @@ integral anyway.
   forced in general, as with the $\varepsilon_F^{1-\tau}$ of Zhang's Theorem~3.4?
   If so, the absolute values at the complex places and the integrality
   come for free, and the remaining issue is the root extraction.
-\item \textbf{The $5$-part.} The only case with $W_K>2$ is $W_K=10$
-  (Section~\ref{sec:descent}). There, no root extraction is needed for
-  $\theta$, but the $5$-part of the abelian condition for $K(\varepsilon^{1/10})/k$
-  is open. It might follow from Stark's abelian condition over $F_2$ applied to
-  a field containing $\zeta_5$, or from a reciprocity law as in Zhang's
-  Theorem~3.4.
+\item \textbf{Roots of unity.} The only case with $W_K>2$ is $W_K=10$
+  (Section~\ref{sec:descent}). There no root extraction is needed: the factor
+  $W_K/2$ in \eqref{eq:theta} is exactly what Stickelberger's theorem needs
+  for the $5$-part of the abelian condition. Over this family the integral
+  rank-one conjecture is then proved for $K/k$, under the hypotheses of
+  Theorem~\ref{thm:general}.
 \end{enumerate}
 
 \section*{Files}
