@@ -69,10 +69,20 @@ def ev(coeffs, z):
     return res
 
 
+class CheckFailed(Exception):
+    pass
+
+
+def require(cond, msg):
+    """an explicit check: unlike assert, it is not removed by python -O"""
+    if not cond:
+        raise CheckFailed(msg)
+
+
 def unique_match(z, balls, what):
     js = [j for j, b in enumerate(balls) if z.overlaps(b)]
     if len(js) != 1:
-        raise AssertionError(f"{what}: meets {len(js)} root balls")
+        raise CheckFailed(f"{what}: meets {len(js)} root balls")
     return js[0]
 
 
@@ -80,7 +90,7 @@ def check(data, stark):
     msgs = []
     fK = poly(data["fK"])
     roots = [r for r, m in fK.complex_roots()]
-    assert all(m == 1 for _, m in fK.complex_roots())
+    require(all(m == 1 for _, m in fK.complex_roots()), "f_K is not squarefree")
     n = len(roots)
     approx = acb(data["root0"][0], data["root0"][1])
     # the recorded approximation of iota0(K.1) is far more precise than the
@@ -88,38 +98,38 @@ def check(data, stark):
     d = [abs(approx - r).mid() for r in roots]
     i0 = min(range(n), key=lambda i: d[i])
     sep = min(abs(roots[i] - roots[j]).mid() for i in range(n) for j in range(i))
-    assert d[i0] < sep / 4, "the root of iota0 is not identified"
+    require(d[i0] < sep / 4, "the root of iota0 is not identified")
 
     conj = [unique_match(r.conjugate(), roots, "conjugate") for r in roots]
     perm = {}
     for name, p in data["auts"].items():
         perm[name] = [unique_match(ev(p, r), roots, name) for r in roots]
-        assert sorted(perm[name]) == list(range(n)), name
+        require(sorted(perm[name]) == list(range(n)), name)
 
     # beta: the generator of k; its conjugates are the roots of f_k
     fk = poly(data["fk"])
     kroots = [r for r, _ in fk.complex_roots()]
     real_k = [j for j, r in enumerate(kroots) if r.imag.overlaps(arb(0))]
-    assert len(real_k) == 1 and data["k_real_places"] == 1
+    require(len(real_k) == 1 and data["k_real_places"] == 1, "k does not have exactly one real place")
     kr = real_k[0]
     beta = data["beta"]
 
     iota = perm["ginv"][i0]
     b = ev(beta, roots[iota])
-    assert not b.imag.overlaps(arb(0)), "iota(beta) is not certified non-real"
+    require(not b.imag.overlaps(arb(0)), "iota(beta) is not certified non-real")
     msgs.append("iota lies above the complex place of k")
 
     iotaR = perm["h"][iota]
     bR = ev(beta, roots[iotaR])
-    assert unique_match(bR, kroots, "iotaR(beta)") == kr
+    require(unique_match(bR, kroots, "iotaR(beta)") == kr, "iotaR(beta) is not the real root of f_k")
     msgs.append("iotaR lies above the real place of k")
 
-    assert perm["c"][iotaR] == conj[iotaR], "c is not complex conjugation at iotaR"
+    require(perm["c"][iotaR] == conj[iotaR], "c is not complex conjugation at iotaR")
     msgs.append("c is complex conjugation at iotaR")
 
     z1 = perm["cinv"][iota]
     z2 = perm["tauinv"][iota]
-    assert z1 == z2 or z1 == conj[z2], "iota o c^-1 and iota o tau^-1 differ"
+    require(z1 == z2 or z1 == conj[z2], "iota o c^-1 and iota o tau^-1 differ")
     msgs.append("iota o c^-1 and iota o tau^-1 define the same place")
 
     if data.get("uR"):
@@ -129,21 +139,21 @@ def check(data, stark):
         std = acb(1)
         for a in u["H"]:
             std *= 1 - (two_pi_i * fmpq(int(a), f)).exp()
-        assert ev(u["value"], roots[iota]).overlaps(std), "iota(uR) is not the standard unit"
+        require(ev(u["value"], roots[iota]).overlaps(std), "iota(uR) is not the standard unit")
         for x in u["others"]:
-            assert not ev(x, roots[iota]).overlaps(std), "another candidate meets the standard unit"
+            require(not ev(x, roots[iota]).overlaps(std), "another candidate meets the standard unit")
         msgs.append("uR is the cyclotomic unit at iota")
 
     # E: Stark's elements E(c) as balls, from the Stark certificate
     status, _, E = certify_stark.certify(stark, ctx.prec)
-    assert status == "certified", f"Stark certificate {status} at {ctx.prec} bits"
+    require(status == "certified", f"Stark certificate {status} at {ctx.prec} bits")
     for i in range(len(E)):
         for j in range(i):
-            assert not E[i].overlaps(E[j]), "the E(c) balls are not disjoint"
+            require(not E[i].overlaps(E[j]), "the E(c) balls are not disjoint")
     f1 = ev(data["F1"], roots[i0])
-    assert f1.imag * int(stark["F1_im_sign"]) > 0, "iota0 induces the other embedding of F"
+    require(f1.imag * int(stark["F1_im_sign"]) > 0, "iota0 induces the other embedding of F")
     j = unique_match(ev(data["E"], roots[i0]), E, "iota0(E)")
-    assert j == int(data["trivial_coset"]) - 1, "iota0(E) is not E(trivial class)"
+    require(j == int(data["trivial_coset"]) - 1, "iota0(E) is not E(trivial class)")
     msgs.append("iota0(E) = E(trivial class)")
     return msgs
 
@@ -157,7 +167,7 @@ def main():
         ctx.prec = prec
         try:
             msgs = check(data, stark)
-        except (AssertionError, ValueError) as err:
+        except (CheckFailed, ValueError) as err:
             print(f"{prec} bits: not enough ({err})")
             continue
         for m in msgs:

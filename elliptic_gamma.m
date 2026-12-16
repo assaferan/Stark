@@ -1,6 +1,6 @@
 // Elliptic gamma values Gamma_{a,h}(f b^-1) of Bergeron-Charollois-Garcia
 // (BCG = arXiv:2311.04110, Section 2), following Definition 5.5 of Zhang,
-// arXiv:2611.33349, Section 5.1.
+// arXiv:2611.33349, Section 5.2.
 
 // The elliptic gamma function (Ruijsenaars)
 //   Gamma(z, t1, t2) = prod_{j, l >= 0} (1 - e((j+1) t1 + (l+1) t2 - z))
@@ -339,7 +339,8 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   // LogEllipticGamma, a factor costs about 1 + log(1/min(Im t1, Im t2))
   cost := func<ts | &+[1 + Log(1/Min(Im(t[1]), Im(t[2]))) : t in ts]>;
 
-  // Gamma_{a,h} does not depend on h (Remark 5.6): use the admissible
+  // |Gamma_{a,h}| does not depend on h (Zhang, Equation 5.1), and neither
+  // does Gamma_{a,h}, conjecturally (Conjecture 5.7(i)): use the admissible
   // lambda in the box of the given radius around lambda0 that is cheapest to
   // evaluate, unless one is given. Counting is cheap, but the number of
   // factors varies a lot (from 11 to 8349 over the classes for d_k = -135,
