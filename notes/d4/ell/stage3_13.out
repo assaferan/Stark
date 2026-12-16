@@ -1,0 +1,10 @@
+Loading "hdr.m"
+Loading "../../../stark_unit.m"
+#matching Hecke chars 1; L'(0,chi2) = 20.35699404551185348986953 - 9.451010589462146668732446*$.1 [0.480 s]
+deg N = 16 [0.140 s]
+optimized [0.150 s]
+#Aut N = 16 [0.040 s]
+#candidate involutions: 2
+predicted logs at the 4 real places: [ -20.3569940455, -9.45101058946, 9.45101058946, 20.3569940455 ]
+s1 eta1: deg 8 sig 4 sqrt5 true; real logs [ -20.3569940455, -9.45101058946, 9.45101058946, 20.3569940455 ]; |u|=1 at complex: true; u^(g-1) square: true; u square: true
+stage 3 done

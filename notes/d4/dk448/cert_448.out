@@ -1,0 +1,6 @@
+128 bits: not enough (max |Q_i - P_i| <= [6.0520e+328 +/- 9.49e+322])
+256 bits: not enough (max |Q_i - P_i| <= [1.7796e+290 +/- 1.48e+285])
+512 bits: not enough (max |Q_i - P_i| <= [1.5432e+213 +/- 3.04e+208])
+1024 bits: not enough (max |Q_i - P_i| <= [1.1561e+59 +/- 1.36e+54])
+CERTIFIED at 2048 bits: max |Q_i - P_i| <= [6.4776e-250 +/- 4.31e-255]
+max radius of the E(c) balls: [8.80e-610 +/- 2.17e-613] (relative)

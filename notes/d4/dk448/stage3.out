@@ -1,0 +1,11 @@
+Loading "hdr7.m"
+Loading "../../../stark_unit.m"
+#matching Hecke chars 1; L'(0,chi2) = 1.078759279174355872325002 - 5.815388250238412590405056*$.1 [0.450 s]
+deg N = 16 [0.050 s]
+optimized [0.080 s]
+#Aut N = 16 [0.050 s]
+#candidate involutions: 2
+predicted logs at the 4 real places: [ -5.81538825024, -1.07875927917, 1.07875927917, 5.81538825024 ]
+u minpoly: x^8 - 338*x^7 + 863*x^6 + 624*x^5 - 1075*x^4 + 624*x^3 + 863*x^2 - 338*x + 1
+s1 eta1: deg 8 sig 4 sqrt2 in E true; real logs [ -5.81538825024, -1.07875927917, 1.07875927917, 5.81538825024 ]; |u|=1 at complex: true; u^(g-1) square: true; u square: true
+stage 3 done

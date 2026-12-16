@@ -1,0 +1,11 @@
+Loading "hdr.m"
+Loading "../../../stark_unit.m"
+unit group Abelian Group isomorphic to Z/2 + Z + Z + Z
+Defined on 4 generators
+Relations:
+2*U.1 = 0 [0.080 s]
+W(E2) = 2, m = 390
+#places 4
+assignment (2, 4): coords [ 4, 2, 0 ]; zeta^k eta^m root of P for k in [ P not available: identified by absolute values only ] [0.090 s]
+eta minpoly over Q: x^8 - 33786*x^7 + 1967816641*x^6 - 177331630106*x^5 + 9299467110588*x^4 - 25451567404178*x^3 + 107083096135273*x^2 - 13518402*x + 1
+stage 2 done

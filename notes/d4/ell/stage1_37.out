@@ -1,0 +1,12 @@
+Loading "hdr.m"
+Loading "../../../stark_unit.m"
+ell = 37: conductor norm 6845, f = 185, #J = 648
+w(f) = 1
+log|E(c)| = [ -61275.0324448, 19913.6086709, 17021.0222618, 24340.4015121 ], sum -1.7945E-54  [0.570 s]
+chi2 on cosets: [
+1,
+zeta_4,
+-1,
+-zeta_4
+]
+stage 1a done

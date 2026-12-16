@@ -1,0 +1,8 @@
+Loading "hdr7.m"
+Loading "../../../stark_unit.m"
+ell = 5: conductor norm 200, f = 40, #J = 12
+w(f) = 1
+log|E(c)| = [ -244.941951515, 813.337428043, 13.9602754866, -582.355752015 ], sum -5.7351E-57  [0.010 s]
+values at 460 digits [0.050 s]
+recognised P, worst error 5.7397E-97 [0.010 s]
+stage 1 done
