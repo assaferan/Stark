@@ -12,7 +12,7 @@
 // run them with  magma -b slow:=1 test_dtvw_stark.m
 //
 // For a prime a in the trivial class of Cl_k^+(f), BCG's conjecture
-// (Zhang, Conjecture 5.2) gives Gamma_a(f) = iota(u') with
+// (Zhang, Conjecture 5.7) gives Gamma_a(f) = iota(u') with
 // u'^W = eps^(N(a) - 1). We recognise the polynomial prod_b (X - Gamma_a(f b^-1))
 // over O_k (GammaCharPoly), take its root r in K with iota(r) = Gamma_a(f),
 // and check exactly in K that r^W is an (N(a) - 1)-th power, eps. Then:
