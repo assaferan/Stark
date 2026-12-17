@@ -1,0 +1,58 @@
+// K = k(zeta5) for a D4 quartic k of signature (2,1): W_K, L'_S(0,chi), and the Stark unit by log matching
+SetClassGroupBounds("GRH"); SetColumns(0);
+R<x>:=PolynomialRing(Rationals());
+if not assigned kpol then kpol:="x^4 - 2*x^3 - x^2 + 2*x - 1"; end if;
+k:=NumberField(eval kpol); Ok:=MaximalOrder(k);
+ell:=5;
+printf "d_k = %o, h_k = %o\n", Discriminant(Ok), ClassNumber(Ok);
+printf "quadratic subfields of M: %o\n", [Discriminant(MaximalOrder(s[1])) : s in Subfields(SplittingField(DefiningPolynomial(k))) | Degree(s[1]) eq 2];
+printf "%o in k: %o\n", ell, [<Norm(P[1]),P[2]> : P in Decomposition(Ok,ell)];
+DQ:=DirichletGroup(ell, CyclotomicField(4));
+chiQ:=[c : c in Elements(DQ) | Order(c) eq 4 and c(2) eq CyclotomicField(4).1][1];
+H:=HeckeCharacterGroup(ell*Ok,[1,2]);
+psi:=[p : p in Elements(H) | forall{P : P in &cat[[d[1] : d in Decomposition(Ok,q)] : q in PrimesUpTo(200) | q ne ell] | p(P) eq chiQ(Norm(P))}][1];
+fin:=Conductor(psi);
+eul:=&*[ComplexField(30) | 1-psi(P[1]) : P in Decomposition(Ok,ell) | Valuation(fin,P[1]) eq 0];
+LS:=ComplexField(30)!Evaluate(LSeries(psi: Precision:=30),0: Derivative:=1)*eul;
+printf "L'_S(0,chi) = %o (Euler factor %o)\n", LS, eul;
+B1:=func<c | &+[ a*c(a) : a in [1..Conductor(c)-1] ]/Conductor(c)>;
+printf "L(0,chiQ) = %o\n", -B1(chiQ);
+Krel:=ext<k|CyclotomicPolynomial(ell)>; Kabs:=AbsoluteField(Krel);
+Kopt,phi:=OptimizedRepresentation(Kabs); OK:=MaximalOrder(Kopt);
+U,mU:=UnitGroup(OK : GRH:=true); W:=#TorsionSubgroup(U);
+printf "unit group %o, W_K = %o\n", [Order(U.i) : i in [1..Ngens(U)]], W;
+Aut:=Automorphisms(Kopt);
+kgen:=phi(Kabs!(Krel!k.1)); z:=phi(Kabs!(Krel.1));
+Autk:=[s : s in Aut | s(kgen) eq kgen]; assert #Autk eq 4;
+sig:=[<s, [a : a in [1..ell-1] | s(z) eq z^a][1]> : s in Autk];
+prec:=60; conj:=func<y | Conjugates(y : Precision:=prec)>;
+ck:=conj(kgen); cz:=conj(z); cK:=conj(Kopt.1);
+i0:=[i : i in [1..16] | Abs(Im(ck[i])) gt 10^-10][1];
+// iota0(z) = exp(2 pi i b/ell): normalize sigma_a so that iota0 sigma_a(z) = zeta^(a b)
+b:=[a : a in [1..ell-1] | Abs(cz[i0]-Exp(2*Pi(ComplexField(prec))*ComplexField(prec).1*a/ell)) lt 10^-20][1];
+chiC:=func<a | ComplexField(30)!chiQ(a)>;
+tgt:=[ -(W/4)*2*Re(ComplexConjugate(chiC(t[2]))*LS) : t in sig];
+reps:=[]; used:={};
+for i in [1..16] do if i in used then continue; end if;
+  j:=[j : j in [1..16] | j ne i and Abs(cK[j]-ComplexConjugate(cK[i])) lt 10^-20][1];
+  Include(~used,i); Include(~used,j); Append(~reps,i); end for;
+T:=[];
+for i in reps do
+  if Abs(Im(ck[i])) lt 10^-10 then Append(~T, RealField(30)!0); continue; end if;
+  n:=[n : n in [1..4] | Abs(conj(sig[n][1](Kopt.1))[i0]-cK[i]) lt 10^-20 or Abs(conj(sig[n][1](Kopt.1))[i0]-ComplexConjugate(cK[i])) lt 10^-20][1];
+  Append(~T, tgt[n]);
+end for;
+gens:=[mU(U.j) : j in [2..Ngens(U)]];
+A:=Matrix(RealField(30), [[2*Log(Abs(conj(OK!g)[i])) : i in reps] : g in gens]);
+n:=#reps-1;
+xs:=Submatrix(Matrix(RealField(30),1,#reps,T),1,1,1,n)*Submatrix(A,1,1,Nrows(A),n)^-1;
+printf "coordinates of eps: %o\n", [RealField(10)!xs[1,j] : j in [1..Ncols(xs)]];
+printf "max dist to integers: %o\n", RealField(5)!Max([Abs(xs[1,j]-Round(xs[1,j])) : j in [1..Ncols(xs)]]);
+v:=[Round(xs[1,j]) : j in [1..Ncols(xs)]];
+eps:=Kopt!&*[gens[j]^v[j] : j in [1..#gens]];
+printf "eps min poly over k: %o\n", MinimalPolynomial(Inverse(phi)(eps), k);
+// abelian condition: eps^(sigma_a - a) is a W-th power in K, for each a (any torsion factor cancels)
+for t in sig do a:=t[2];
+  printf "a = %o: eps^(sigma_a - a) a %o-th power: %o; a 5th power: %o; a square: %o\n", a, W, IsPower(t[1](eps)/eps^a, W), IsPower(t[1](eps)/eps^a, 5), IsSquare(t[1](eps)/eps^a);
+end for;
+printf "eps a square: %o; a 5th power (up to torsion): %o\n", IsSquare(eps) or IsSquare(-eps), exists{j : j in [0..9] | IsPower(z^j*eps, 5)};

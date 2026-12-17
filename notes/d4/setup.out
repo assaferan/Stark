@@ -1,0 +1,18 @@
+disc k -275 class number 1
+subfields [
+    x^2 + x - 1
+]
+Gal order 8
+quadratic subfields of closure: [ -55, -11, 5 ]
+quartic x^4 + 3*x^2 + 16
+3025 0 2 false
+quartic x^4 + x^3 + x^2 - x + 1
+605 0 2 false
+quartic x^4 + x^3 - 2*x - 1
+-275 2 1 true Mapping from: Number Field with defining polynomial x^4 - 18*x^3 +
+    5*x^2 - 216*x + 499 over the Rational Field to FldNum: k
+quartic x^4 - x^3 + x^2 + x + 1
+605 0 2 false
+quartic x^4 + x^3 - 2*x - 1
+-275 2 1 true Mapping from: Number Field with defining polynomial x^4 - 76*x^2 -
+    225*x + 499 over the Rational Field to FldNum: k
