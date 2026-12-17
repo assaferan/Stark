@@ -358,8 +358,8 @@ apart.
   reduces exactly, so earlier certificates are not affected.}
   The polynomial $P=\prod_\fc(X-E(\fc))\in\OO_{F_2}[X]$ was recognised and then
   certified by \texttt{certify\_stark.py} at $16384$ bits (every
-  coefficient within $10^{-2180}$; Lemma~lem:round of the certified-algorithms
-  note). By \cite[Thm.~1]{Stark}, the $E(\fc)$ are units since $\ff$ is not a
+  coefficient within $10^{-2180}$; the Recognition lemma of the
+  certified-algorithms note). By \cite[Thm.~1]{Stark}, the $E(\fc)$ are units since $\ff$ is not a
   prime power; the constant term of $P$ is~$1$.
 \item \textbf{The elliptic unit.} $\eta\in E_2$ with $\eta^{390}$ a root of
   $P$ (exact), $390=12f/W_{E_2}$. Its minimal polynomial over~$\Q$ is
@@ -451,8 +451,9 @@ field of signature $(2,1)$.
 
 \subsection*{Setting}
 Let $k$, $M$, $k_2$, $F_2$, $\rho$, $\lambda_1$, $\lambda_2$ be as in
-Section~1. Let $L/\Q$ be abelian with $L\cap M=\Q$, and let $\chi_\Q$ be an odd
-character of $A=\Gal(L/\Q)$. Put $N=LM$, so that $G=\Gal(N/\Q)=A\times D_4$,
+Section~1. Let $L/\Q$ be a cyclic quartic field with $L\cap M=\Q$, and let
+$\chi_\Q$ be a faithful odd character of $A=\Gal(L/\Q)$. So $\chi_\Q$ has
+order~$4$ and cuts out~$L$; Section~\ref{sec:descent} uses this. Put $N=LM$, so that $G=\Gal(N/\Q)=A\times D_4$,
 and write $r^2$ for the central element of $D_4$ and $h$ for the generator of
 $\Gal(M/k)$. Let
 \[
@@ -494,17 +495,13 @@ $z=\sum n_t t\in\Z[G]$.
 For $x\in A\times V'=\Gal(N/F_2)$, Stark's theorem gives
 \[
   b(x)=-\tfrac12\operatorname{Re}\bigl(\overline{\chi_2(x)}L'(0,\chi_2)\bigr)
-  -\tfrac14\chi_2(x)^2L'_{S_\ff}(0,\chi_2^2)+(\text{other characters of }\Gal(E_2/F_2)).
+  -\tfrac14\chi_2(x)^2L'_{S_\ff}(0,\chi_2^2).
 \]
-The trivial character contributes nothing, since $\eta$ is a unit. If $\chi_\Q$
-has order $n>4$, the other characters $\chi_2^j$ of $\Gal(E_2/F_2)$ also
-appear. For odd $j$, $\Ind\chi_2^j=\chi_\Q^j\otimes\rho=\Ind\chi'^j$, and the
-argument below applies to it verbatim, with $\chi_\Q^j$ odd and
-$\chi_2^j(r^2)=-1$. For even $j$, $\Ind\chi_2^j=\chi_\Q^j\oplus\chi_\Q^j\chi_{F_2}$;
-only the $\chi_\Q^j$-part survives in $b$, and it is killed like $\chi_2^2$.
-On the side of $E/k_2$, the even powers $\chi'^j=\chi_\Q^j\circ\N$ have
-$L'(0,\chi'^j)=0$, because both real places of $k_2$ split. So we write the
-argument for $j=1$ and the even part.
+The trivial character contributes nothing, since $\eta$ is a unit, and
+$\chi_2^3=\bar\chi_2$ is in the real part. On the side of $E/k_2$,
+$\chi'^2=\chi_\Q^2\circ\N$ has $L'(0,\chi'^2)=0$, because both real places of
+$k_2$ split. (The constants $-\frac12$ and $-\frac14$, and $-1$ in (c), are
+those of a group of order~$4$.)
 For $x\notin A\times V'$ we have $b(x)=b(cx)$ with $cx\in A\times V'$.
 
 In the model $\Ind_{A\times V'}^G\chi_2$ of $\rho'$, with basis vector $f_1$
@@ -557,20 +554,28 @@ and both act nontrivially on $F_2$, since $h,r^2h\notin V'$.
 \begin{lemma}\label{lem:real}
 Assume
 \begin{itemize}
-\item[(H)] some prime dividing $d_{F_2}$ is unramified in $L_2^+$, and
-  $\mu(F_2L_2^+)=\{\pm1\}$.
+\item[(H)] some prime dividing $D$ is unramified in $L_2^+$, and
+  $\mu(F_2L_2^+)=\{\pm1\}$, where $D$ is the squarefree integer with
+  $F_2=\Q(\sqrt D)$.
 \end{itemize}
 If $y$ is a unit of $F_2L_2^+$ with $c(y)/y\in\mu$, then $c(y)=y$.
 \end{lemma}
 
 \begin{proof}
 By (H), $c(y)=\pm y$. Suppose $c(y)=-y$. Then $y^2$ is fixed by $c$, which
-generates $\Gal(F_2L_2^+/L_2^+)$, so $y^2\in L_2^+$ and $F_2L_2^+=L_2^+(y)$. Let
-$D$ be the squarefree part of $d_{F_2}$. Then $y=\sqrt D\,t$ with
+generates $\Gal(F_2L_2^+/L_2^+)$, so $y^2\in L_2^+$ and $F_2L_2^+=L_2^+(y)$. Then $y=\sqrt D\,t$ with
 $t\in L_2^+$, and $Dt^2=y^2$ is a unit, so $D\OO_{L_2^+}=(t)^{-2}$ is the
 square of an ideal. A prime $p\mid D$ unramified in $L_2^+$ has
 $v_\fp(D)=1$ at every $\fp\mid p$, which is a contradiction.
 \end{proof}
+
+\begin{remark}
+A prime dividing $d_{F_2}$ but not $D$ is not enough. Take
+$F_2=\Q(\sqrt{-5})$ and $L_2^+=\Q(\sqrt{205})$, where $2\mid d_{F_2}$ is
+unramified. With $s=(15+\sqrt{205})/2$, of norm~$5$, $y=\sqrt{-5}/s$ is a unit
+with $c(y)=-y$. This pair occurs for the $D_4$ field defined by
+$x^4-3x^3-6x^2-3x+1$, of discriminant $-33620$.
+\end{remark}
 
 \begin{theorem}\label{thm:general}
 Under the hypotheses of Proposition~\ref{prop:general} and (H), the unit
@@ -729,9 +734,9 @@ and every place of $K$ other than those over $w$ lies over~$\infty_1$.
 As a check, a survey over all primitive odd quartic
 $\chi_\Q$ of conductor $\le400$ and real quadratic $\psi$ of discriminant $\le200$
 with $\psi\ne\chi_\Q^2$ (6433 pairs, 77 with $W_K=10$) found the right-hand side of
-\eqref{eq:theta} in $\Z[i]$ every time. In all 1335 pairs with conductor $\le200$ and
-discriminant $\le100$, both $X$ and $Y$ are divisible by $1+i$
-(\texttt{theta\_integrality.py}).
+\eqref{eq:theta} in $\Z[i]$ every time (\texttt{theta\_integrality.py 400 200}).
+The script checks the product $XY/2$ only; that $X$ and $Y$ are each divisible
+by $1+i$ is Lemma~\ref{lem:bernoulli}.
 
 \subsection*{The abelian condition}
 We use Kummer theory in the usual form: since $\mu_{W_K}\subset K$ and $K/k$ is
@@ -787,7 +792,8 @@ $\bar\chi'(\theta)=3i-1$, and $(\bar\chi_\Q(c)-c)(3i-1)$ is $5-5i$, $-10i$ and $
 for $c=2,3,4$.
 
 \begin{theorem}\label{thm:descent}
-Under the hypotheses of Theorem~\ref{thm:general}, $\varepsilon=u^\theta$, with $\theta$ given by
+Under the hypotheses of Theorem~\ref{thm:general} (in particular, $L$ is the
+cyclic quartic field cut out by $\chi_\Q$), $\varepsilon=u^\theta$, with $\theta$ given by
 \eqref{eq:theta}, is a Stark unit for $(K/k,S,w)$. This includes $W_K=10$.
 \end{theorem}
 
@@ -810,8 +816,8 @@ side of \eqref{eq:theta} is $3i-1$. Then:
   the predicted logarithms, $|u|=1$ at the complex places, and it is a square
   in~$E$.
 \item The unit $\varepsilon$ of $K$ found from the predicted logarithms with
-  $W_K=10$ lies in $E$, and $\varepsilon=\zeta_5^4\,u^{1-3g+2g^2}$ exactly, where
-  $\chi'(g)=i$. So $\bar\chi'(\theta)=-1+3i$, matching \eqref{eq:theta}.
+  $W_K=10$ is $\varepsilon=\zeta_5^4\,u^{1-3g+2g^2}$ exactly, where
+  $\chi'(g)=i$. So $\zeta_5^{-4}\varepsilon$ lies in $E$, and $\varepsilon$ does not. So $\bar\chi'(\theta)=-1+3i$, matching \eqref{eq:theta}.
 \item $\varepsilon^{\sigma_a-a}\in K^{\times10}$ for every $a$, while $\zeta\varepsilon$ is not a
   $5$th power for any $\zeta\in\mu_{10}$. So the $5$-part of the abelian
   condition holds, and it is not trivially satisfied.
