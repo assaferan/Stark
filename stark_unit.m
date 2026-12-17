@@ -69,12 +69,24 @@ function StarkERCFData(fraka, frakf, emb_CC)
   O := Order(fraka);
   F := NumberField(O);
   // Should this be norm or minimum? check
+  // frakb is to be an integral ideal prime to frakf with ab principal.
+  // The conjugate of fraka is the natural choice, but it need not be prime
+  // to frakf when fraka is not prime to the conjugate of frakf (for
+  // F = Q(sqrt -11), conductor 37 p_5, a representative divisible by the
+  // conjugate of p_5); then take another integral ideal in the class of
+  // fraka^-1. E(c) does not depend on the choice [Stark, Lemma 7].
   frakb := O!!(Norm(fraka)*fraka^(-1));
-  // Point of frakb is to be an integral ideal relatively prime to
-  // frakf such that ab is principal.
+  if not IsCoprime(frakb, frakf) then
+    x := CoprimeRepresentative(frakb, frakf);
+    frakb := O!!(x*frakb);
+  end if;
   assert IsIntegral(frakb);
   assert IsCoprime(frakb,frakf);
   is_principal, alpha := IsPrincipal(fraka*frakb);
+  // as an element of F: Eltseq below must be in the basis of F, not of O
+  // (they differ for d = 1 mod 4 unless alpha is rational, as it is when
+  // frakb is the conjugate of fraka)
+  alpha := F!alpha;
   assert is_principal;
   mu, nu := Explode([F!x : x in Basis(frakb*frakf)]);
   // Gauss-reduce the basis, exactly in F, so that theta = mu/nu lies in the
@@ -260,6 +272,84 @@ function IsPowerByPrimes(x, m, zeta, W)
   return false, x;
 end function;
 
+// The Frobenius automorphism in Aut(K/F) of a prime frakp of F unramified
+// in K: the sigma with sigma(y) = y^N(frakp) mod frakP for frakP | frakp.
+// Tested on the basis of the maximal order; returns false if that does not
+// single out one automorphism (frakP dividing the index of the basis).
+function FrobeniusAut(K, frakp, auts)
+  OK := MaximalOrder(K);
+  frakP := Decomposition(OK, frakp)[1][1];
+  q := Norm(frakp);
+  // a Z-basis of the ring of integers (the relative basis of OK can have
+  // non-integral elements, when its coefficient ideals are not trivial)
+  Kabs := AbsoluteField(K);
+  B := [K!Kabs!b : b in Basis(MaximalOrder(Kabs))];
+  frob := [s : s in auts | forall{y : y in B | s(y) eq y^q or
+                                   Valuation(s(y) - y^q, frakP) gt 0}];
+  if #frob ne 1 then return false, _; end if;
+  return true, frob[1];
+end function;
+
+// Finds eps with eps^m = zeta^k E exactly, E the Stark element with
+// emb_CC(E) = E1, when E is a unit, without factoring P over K.
+// By [Stark, Lemma 8], E(c)^sigma_c' = E(c c'), so |emb_CC(sigma_c E)| =
+// |E(c)| for the Frobenius sigma_c of the class c. The logarithms of E at the
+// places emb_CC o sigma_c then give the coordinates of eps in a basis of the
+// units of K. The unit group may be computed under GRH: eps is accepted only
+// after the exact checks that zeta^k eps^m is a root of P and matches E1.
+// Returns false if no eps is found (then the caller factors P).
+function StarkUnitFromUnitGroup(K, P, emb_CC, E1, m, zeta, WK, frakf, coset_idls, J_idls)
+  F := BaseField(K);
+  OF := Integers(F);
+  rcgf, m_rcgf := RayClassGroup(frakf);
+  J := sub<rcgf | [j @@ m_rcgf : j in J_idls]>;
+  auts := [s : s in Automorphisms(K) | s(K!F.1) eq K!F.1];
+  // the Frobenius of a prime of F prime to f, of degree 1, in each coset
+  sigmas := [];
+  for c in coset_idls do
+    cc := c @@ m_rcgf;
+    p := 2;
+    found := false;
+    repeat
+      p := NextPrime(p);
+      for P in [P[1] : P in Decomposition(OF, p) | Norm(P[1]) eq p and
+                IsCoprime(P[1], frakf) and (P[1] @@ m_rcgf) - cc in J] do
+        found, s := FrobeniusAut(K, P, auts);
+        if found then break; end if;
+      end for;
+    until found;
+    Append(~sigmas, s);
+  end for;
+  CC := ComplexField(30);
+  vals := [StarkE(c, frakf, emb_CC, J_idls) : c in coset_idls];
+  Kabs := AbsoluteField(K);
+  U, mU := UnitGroup(MaximalOrder(Kabs) : GRH := true);
+  gens := [K!Kabs!mU(U.i) : i in [1..Ngens(U)] | Order(U.i) eq 0];
+  n := #coset_idls;
+  if #gens ne n - 1 then return false, _, _; end if;
+  // sigma_c or its inverse, in case of the opposite convention
+  for inv in [false, true] do
+    sg := inv select [Inverse(s) : s in sigmas] else sigmas;
+    A := Matrix(RealField(30), [[Log(Abs(CC!emb_CC(s(g)))) : s in sg] : g in gens]);
+    T := Matrix(RealField(30), 1, n, [Log(Abs(CC!z))/m : z in vals]);
+    x := Submatrix(T, 1, 1, 1, n-1) * Submatrix(A, 1, 1, n-1, n-1)^-1;
+    xr := [Round(x[1,j]) : j in [1..n-1]];
+    if Max([Abs(x[1,j] - xr[j]) : j in [1..n-1]]) gt 10^-10 then continue; end if;
+    eps := &*[gens[j]^xr[j] : j in [1..n-1]];
+    for j in [0..WK-1] do
+      e := zeta^j*eps;
+      for k in [0..WK-1] do
+        E := zeta^(-k)*e^m;
+        if Evaluate(P, E) eq 0 and
+           Abs(emb_CC(E) - E1) le 10^-20*Max(1, Abs(E1)) then
+          return true, e, k;
+        end if;
+      end for;
+    end for;
+  end for;
+  return false, _, _;
+end function;
+
 // Returns eps in K and the exponent m such that zeta * E = eps^m for
 // a root of unity zeta in K, where E is a root of StarkCharPoly(K) and
 // m = 12 f w_f / W_K is the normalisation in testStarkUnit, so that
@@ -267,7 +357,8 @@ end function;
 // Here S = primes dividing the conductor f, so eps is an S-unit, and a
 // global unit when S has at least two finite places.
 // The fourth return value is the embedding emb_CC of K, i.e. the place w
-// above, for which eps is the Stark unit.
+// above, for which eps is the Stark unit, and the fifth is the root E of P
+// with emb_CC(E) = E(trivial class).
 function StarkUnitInK(K : prec := 50)
   F := BaseField(K);
   P, emb_CC := StarkCharPoly(K : prec := prec);
@@ -281,21 +372,33 @@ function StarkUnitInK(K : prec := 50)
   m := 12*f*w_f / WK;
   error if not IsIntegral(m), "12 f w_f / W_K is not an integer", m;
   m := Integers()!m;
-  rts := [r[1] : r in Roots(P, K)];
-  error if #rts eq 0, "the characteristic polynomial of E has no root in K", P;
-  // E is the root whose image under emb_CC is E(trivial class), so that eps
-  // is the Stark unit for the place of emb_CC (the roots are distinct
-  // conjugates, far apart compared to the precision)
-  frakf, _, J_idls := StarkCosetData(K);
+  frakf, coset_idls, J_idls := StarkCosetData(K);
   E1 := StarkE(1*Integers(F), frakf, emb_CC, J_idls);
-  _, i1 := Min([Abs(emb_CC(r) - E1) : r in rts]);
-  E := rts[i1];
+  zeta := K!mmu(mu.1);
+  // When E is a unit, find E from the unit group: factoring P over K stalls
+  // when the coefficients of P are large (13000 digits for F = Q(sqrt -11),
+  // conductor 29 p_5). The E found is checked exactly to be a root of P.
+  found := false;
+  if IsUnit(Integers(F)!Coefficient(P, 0)) then
+    found, e, k := StarkUnitFromUnitGroup(K, P, emb_CC, E1, m, zeta, WK,
+                                          frakf, coset_idls, J_idls);
+    if found then E := zeta^(-k)*e^m; end if;
+  end if;
+  if not found then
+    rts := [r[1] : r in Roots(P, K)];
+    error if #rts eq 0, "the characteristic polynomial of E has no root in K", P;
+    // E is the root whose image under emb_CC is E(trivial class), so that
+    // eps is the Stark unit for the place of emb_CC (the roots are distinct
+    // conjugates, far apart compared to the precision)
+    _, i1 := Min([Abs(emb_CC(r) - E1) : r in rts]);
+    E := rts[i1];
+  end if;
   error if Abs(emb_CC(E) - E1) gt 10^-20*Max(1, Abs(E1)),
     "no root of the characteristic polynomial matches E(trivial class)";
-  zeta := K!mmu(mu.1);
+  // the same normalisation of eps as before, whichever way E was found
   for k in [0..WK-1] do
     ok, eps := IsPowerByPrimes(zeta^k*E, m, zeta, WK);
-    if ok then return eps, m, P, emb_CC; end if;
+    if ok then return eps, m, P, emb_CC, E; end if;
   end for;
   error "Stark element is not a root of unity times an m-th power in K", m;
 end function;

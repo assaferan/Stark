@@ -25,12 +25,12 @@
 
 These notes record how \texttt{elliptic\_gamma.m} evaluates the values
 $\Gamma_{\fa,h}(\ff\fb^{-1})$ of Bergeron--Charollois--Garc\'ia
-\cite{BCG} in the normalisation of Zhang \cite[Definition~5.1]{Zhang},
+\cite{BCG} in the normalisation of Zhang \cite[Definition~5.5]{Zhang},
 what limits the evaluation, and the numerical evidence so far for the
-single-root-of-unity condition of \cite[Proposition~5.7]{Zhang}. The main
+single-root-of-unity condition of \cite[Proposition~5.10]{Zhang}. The main
 point is Proposition~\ref{prop:small}: one of the elliptic gamma parameters
 has imaginary part at most $x_\R(\eta)^{1/2}/J$, where $\eta$ is the unit
-of Definition~5.1 and $J$ is an index that is large in practice. This holds
+of Definition~5.5 and $J$ is an index that is large in practice. This holds
 whenever $\alpha$ and $\beta$ are dual to the pair of forms (which also
 makes the number of factors smallest). $J$ depends on $h$, but in the
 fields we tried its minimum over $h$ is still large, so fields with a large
@@ -49,7 +49,7 @@ $u\equiv 1 \bmod \ff$ with $x_\R(u)>0$, normalised by $0<x_\R(\eta)<1$.
 For an admissible $\lambda$, the forms $a,b\colon\sL\to\Z$ vanish on
 $\lambda$ and $\eta^{-1}\lambda$, with $b(t)=a(\eta^{-1}t)$, and $\gamma$
 generates $\sL\cap\Q\lambda$. With $\alpha\in\ker b$, $\beta\in\ker a$ as
-in \cite[Definition~5.1]{Zhang},
+in \cite[Definition~5.5]{Zhang},
 \[
   \tau_1=-\frac{x(\alpha)}{x(\gamma)},\qquad
   \tau_2=\frac{x(\beta)}{x(\gamma)},\qquad
@@ -84,7 +84,8 @@ bottleneck we hit.
 Checks: the code reproduces the three values printed in
 \cite[Section~2.4]{BCG} for Dasgupta's example to all ten printed digits,
 and two different admissible $h$ give values agreeing to $10^{-33}$
-(consistent with \cite[Proposition~5.3]{Zhang}).
+(the absolute values agree by \cite[Equation~(5.1)]{Zhang}; the values
+themselves agree if \cite[Conjecture~5.7(i)]{Zhang} holds).
 
 \section{Splitting the cone}
 
@@ -321,7 +322,7 @@ $w/x(a\times c)$, which grow as the lines get shorter: $|\Img z|$ reaches
 about $13$ against parameters with imaginary part about $0.1$. Reducing $w$
 along with the lattice is the next improvement.
 
-\section{Evidence for Proposition 5.7}
+\section{Evidence for Proposition 5.10}
 
 For each modulus below, $K=k(\ff)$ is cyclotomic, $S_\ff$ contains all places
 above at least two rational primes, $\epsilon$ is the Theorem~A unit for
@@ -359,7 +360,7 @@ reduction of Section~\ref{sec:fv} (the smallest $\Img\tau$ for $d_k=-135$
 was $3\cdot10^{-5}$) and the choice of $\lambda$ below.
 
 \subsection*{Choosing $\lambda$}
-The number of factors in Definition~5.1 is the index
+The number of factors in Definition~5.5 is the index
 $[\sL:\Z\alpha+\Z\beta+\Z\gamma]$, which grows with the size of $\lambda$.
 We LLL-reduce a basis of $\sL=\ff\fb^{-1}$ for the embedding
 $t\mapsto(x_\R(t),x(t))$, move $\lambda_0$ to the nearest point of
@@ -389,11 +390,12 @@ all $40$ pairs. Since $\Nm\fa\ne\Nm\fc$ in every pair, this is not further
 evidence. Zhang writes
 $\Gamma_{\fa,h}(\sL)=G_h(\fa^{-1}\sL)/G_h(\sL)^{\Nm\fa}$ with
 $G_h(M)=\Gamma_{a,b}(x(h),x;M)$, which depends on $\fa$ only through $h$.
-When $\Nm\fa\ne\Nm\fc$, \cite[Proposition~5.3]{Zhang} lets us use one $h$
+The identity of \cite[Proposition~5.10]{Zhang} holds for every admissible $h$.
+When $\Nm\fa\ne\Nm\fc$, this lets us use one $h$
 admissible for both $\fa$ and $\fc$ (it exists by the Chinese remainder
 theorem, the conditions being at the primes above $\Nm\fa$ and above
 $\Nm\fc$). Then $\Gamma_\fa(\sL)^{\Nm\fc}/\Gamma_\fa(\fc^{-1}\sL)$ is
-symmetric in $\fa$ and $\fc$, so the relation follows from Proposition~5.7
+symmetric in $\fa$ and $\fc$, so the relation follows from Proposition~5.10
 for $\fa$ and for $\fc$. When $\fa\ne\fc$ have the same norm $p$, no $h$ is
 admissible for both: $\lambda/p$ would lie in
 $\fa^{-1}\sL\cap\fc^{-1}\sL=\sL$. For such pairs, which we did not test, the
@@ -401,7 +403,7 @@ relation is not formal by this argument.
 
 \section{Beyond cyclotomic extensions}
 
-The conjecture of \cite[Section~2.3]{BCG} (\cite[Conjecture~5.2]{Zhang})
+The conjecture of \cite[Section~2.3]{BCG} (\cite[Conjecture~5.7]{Zhang})
 does not need $K=k(\ff)$ to be cyclotomic over $k$. It predicts that
 $\prod_{\fb}(X-\Gamma_\fa(\ff\fb^{-1}))$, over the classes of
 $\mathrm{Cl}_k^+(\ff)$, is the image under $x$ of the characteristic
@@ -423,7 +425,7 @@ polynomial is recognised with residual at most $1.5\cdot10^{-29}$. In all
 four cases it is irreducible of degree $6$ with stem field
 $H_k(\sqrt{-\eta})$, its constant term is $1$, and its roots have absolute
 value $1$ under the real embedding of $k$, as
-\cite[Conjecture~5.2(ii)]{Zhang} predicts. This is numerical evidence for
+\cite[Conjecture~5.7(ii)]{Zhang} predicts. This is numerical evidence for
 the conjecture in a case that Theorem~A does not reach.
 
 \subsection*{The Stark units of Dummit, Tangedal and van Wamelen}
@@ -456,7 +458,7 @@ The first and last items are exact. The middle two are numerical: the
 $L$-series at $30$ digits, and $z$ at the six digits printed. Only the recognition uses the $\Gamma$
 values numerically. Its residual is
 $1.9\cdot10^{-44}$ at $70$ digits for $\Nm\fa=41$, where the power
-$\Gamma^{41}$ in Definition~5.1 costs about $26$ digits. At $40$ digits it
+$\Gamma^{41}$ in Definition~5.5 costs about $26$ digits. At $40$ digits it
 is $2\cdot10^{-14}$. So the elliptic gamma function recovers the Stark units
 of \cite{DTvW}, which Theorem~A does not reach.
 
@@ -470,7 +472,7 @@ theory proves algebraicity first. A certified evaluation therefore gives a
 conditional statement, and that statement needs very little precision.
 
 \begin{proposition}
-Let $n=[k(\ff):k]$ and suppose that Conjecture~5.2 of \cite{Zhang} holds
+Let $n=[k(\ff):k]$ and suppose that Conjecture~5.7 of \cite{Zhang} holds
 for $\ff$, so that by its parts (i) and (iii)
 $P^*=\prod_\fb(X-\sigma_\fb u')\in\mathcal O_k[X]$ with
 $x(P^*)=\prod_\fb(X-\Gamma_\fa(\ff\fb^{-1}))$ and all roots of $x_\R(P^*)$
@@ -492,7 +494,7 @@ So, assuming the conjecture, an enclosure of each coefficient to radius
 $0.15$ ($n=6$, where $\binom63=20$) pins down $P^*$. The roots of $P$ are then $\sigma_\fb
 u'$, and everything after the recognition (the power
 $r^{W}=\epsilon^{\Nm\fa-1}$ and DTvW's $g(\epsilon_0)=0$) is already exact.
-For $d_k=-931$ and $-1083$ this would prove: \emph{if Conjecture~5.2 holds
+For $d_k=-931$ and $-1083$ this would prove: \emph{if Conjecture~5.7 holds
 for $\ff=\mathfrak p_2^2$, then $u'^2=\epsilon_0^{\Nm\fa-1}$, with $\epsilon_0$
 DTvW's unit, up to sign and $\mathrm{Gal}(K/\Q)$.} So $u'$ itself is
 $\pm\epsilon_0^{20}$ for $\Nm\fa=41$ and $\pm\epsilon_0^{5}$ for $\Nm\fa=11$,

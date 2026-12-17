@@ -1,10 +1,10 @@
-// Elliptic gamma values (elliptic_gamma.m) and Proposition 5.7 of
+// Elliptic gamma values (elliptic_gamma.m) and Proposition 5.10 of
 // Zhang, arXiv:2611.33349.
 //  - BCG's three values Gamma_{a,h}(p1 b^-j)^-1 for Dasgupta's example
 //    (arXiv:2311.04110, Section 2.4), to the 10 digits printed there.
 //  - Felder-Varchenko's modular identity and its SL_3(Z) cocycle form at
 //    random points, and the reduction against direct evaluation.
-//  - Proposition 5.7: for k = Q(x^3 + 3x^2 + 3x + 3) and f the product of
+//  - Proposition 5.10: for k = Q(x^3 + 3x^2 + 3x + 3) and f the product of
 //    the primes above 2 and 3, K = k(f) is cyclotomic and
 //    Gamma_a(f b^-1) = iota((xi u)^sigma_b) for one xi in mu(K) and every
 //    class b, with u^W = eps^(N(a) - sigma_a) and eps the Theorem A unit.
@@ -127,4 +127,4 @@ end procedure;
 
 
 CheckProp57(x^3 + 3*x^2 + 3*x + 3, [2, 3], [1, 1]);
-print "Proposition 5.7 holds numerically with a single xi";
+print "Proposition 5.10 holds numerically with a single xi";

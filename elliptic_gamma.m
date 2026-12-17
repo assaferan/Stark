@@ -1,6 +1,6 @@
 // Elliptic gamma values Gamma_{a,h}(f b^-1) of Bergeron-Charollois-Garcia
-// (BCG = arXiv:2311.04110, Section 2), following Definition 5.1 of Zhang,
-// arXiv:2611.33349, Section 5.1.
+// (BCG = arXiv:2311.04110, Section 2), following Definition 5.5 of Zhang,
+// arXiv:2611.33349, Section 5.2.
 
 // The elliptic gamma function (Ruijsenaars)
 //   Gamma(z, t1, t2) = prod_{j, l >= 0} (1 - e((j+1) t1 + (l+1) t2 - z))
@@ -175,7 +175,7 @@ function Primitive(v)
   return Vector(Integers(), [c div g : c in w]);
 end function;
 
-// The data of Definition 5.1 for the lattice Lat = f b^-1, the ideal a
+// The data of Definition 5.5 for the lattice Lat = f b^-1, the ideal a
 // (coprime to 6 N(f), of odd prime norm) and the complex embedding x of k,
 // given as a root xk of DefiningPolynomial(k) in CC; xR is the real root.
 // Returns Gamma_{a,h}(Lat) and h.
@@ -233,9 +233,9 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   cr := Vector(RealField(CC), ptm(lambda0)) * PR^-1;
   lambda0 -:= q*Na*&+[Round(cr[i])*RB[i] : i in [1..3]];
 
-  // The factors of Definition 5.1 for the pair of linear forms (av, bv)
+  // The factors of Definition 5.5 for the pair of linear forms (av, bv)
   // (vanishing on the line Q gvec) and h, as triples <z_delta, tau1, tau2>,
-  // with gamma = +-gvec oriented as in Definition 5.1; also returns tau1, tau2
+  // with gamma = +-gvec oriented as in Definition 5.5; also returns tau1, tau2
   // (when Im tau1 <= 0 or Im tau2 <= 0, the list is empty: the other sign is
   // the right one) and the number of factors.
   pieceData := function(av, bv, gvec, h, count)
@@ -302,7 +302,7 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
     return [Vector(Integers(), Eltseq(Vector(Integers(), cc) * Mb)) : cc in cs];
   end function;
 
-  // the factors of Definition 5.1 for an admissible lambda
+  // the factors of Definition 5.5 for an admissible lambda
   setup := function(lambda : count := false, subdivide := true)
     assert (lambda/q - 1) in Lat;
     assert lambda in La;
@@ -339,7 +339,8 @@ function EllipticGammaValue(f, bb, aa, xk, xR : lambda := 0, radius := 3, maxFac
   // LogEllipticGamma, a factor costs about 1 + log(1/min(Im t1, Im t2))
   cost := func<ts | &+[1 + Log(1/Min(Im(t[1]), Im(t[2]))) : t in ts]>;
 
-  // Gamma_{a,h} does not depend on h (Proposition 5.3): use the admissible
+  // |Gamma_{a,h}| does not depend on h (Zhang, Equation 5.1), and neither
+  // does Gamma_{a,h}, conjecturally (Conjecture 5.7(i)): use the admissible
   // lambda in the box of the given radius around lambda0 that is cheapest to
   // evaluate, unless one is given. Counting is cheap, but the number of
   // factors varies a lot (from 11 to 8349 over the classes for d_k = -135,

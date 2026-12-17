@@ -78,7 +78,7 @@ procedure RunField(entry)
   worst2, biggest2 := HeckeCheckRankTwo(K, embk, uR, uC, iota, act, Gk, data`c, SigmaQ, N);
   // the characteristic polynomial of eps for K/k: its minimal polynomial
   // over k when K = k(eps), which holds unless a finite place of S splits
-  // completely in K/k (Corollary 3.11, Remark 3.12)
+  // completely in K/k (Corollary 5.1, Remark 5.2)
   _<X> := PolynomialRing(K);
   P := &*[X - act(s, eps) : s in Gk];
   _<y> := PolynomialRing(k);

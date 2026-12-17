@@ -1,5 +1,5 @@
 // Theorem A for cyclotomic K/k ramified over Q at a single prime p
-// (Zhang, arXiv:2611.33349, Lemma 3.10, with the descent of Lemma 3.5 when
+// (Zhang, arXiv:2611.33349, Lemma 3.8, with the descent of Lemma 3.5 when
 // F is not in K).
 //
 // The unit is checked against Magma's Hecke L-series with HeckeCheck
@@ -46,4 +46,4 @@ CheckOnePrime(X^3 + X + 1, 31, 31, 2);
 // every chi is trivial at the real place of k, L_S(s, chi) vanishes to
 // order >= 2 and eps is a root of unity. This checks the code path only.
 CheckOnePrime(X^3 + X + 1, 31, 31, 3);
-print "Lemma 3.10 units match L'_S(0, chi)";
+print "Lemma 3.8 units match L'_S(0, chi)";

@@ -1,5 +1,5 @@
 // The conjecture of Bergeron-Charollois-Garcia (arXiv:2311.04110, Section
-// 2.3; Zhang, arXiv:2611.33349, Conjecture 5.2) beyond cyclotomic
+// 2.3; Zhang, arXiv:2611.33349, Conjecture 5.7) beyond cyclotomic
 // extensions: for two of the fields of Dummit-Tangedal-van Wamelen
 // (Math. Comp. 73, 2004), K = H_k(sqrt -eta), with eta a fundamental unit
 // positive at the real place, is the ray class field k(f) of its conductor
@@ -9,9 +9,9 @@
 // prod_b (X - Gamma_a(f b^-1)) as a polynomial P over O_k (GammaCharPoly)
 // and checks that P is irreducible with stem field K, that its constant
 // term is a unit, and that its roots have absolute value 1 at the real
-// place (Conjecture 5.2(ii)). A numerical check, not a proof.
+// place (Conjecture 5.7(ii)). A numerical check, not a proof.
 //
-// First, on a cyclotomic modulus where Proposition 5.7 holds, it checks
+// First, on a cyclotomic modulus where Proposition 5.10 holds, it checks
 // that the recognised polynomial has a root r in K with
 // r^W = eps^(N(a) - sigma_a), eps the Theorem A unit.
 

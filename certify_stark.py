@@ -51,6 +51,12 @@ from fractions import Fraction
 
 from flint import acb, acb_poly, arb, ctx, fmpq
 
+# The coefficients of P can have more than 4300 digits (8194 for
+# F = Q(sqrt -11), conductor 29 p_5), past Python's default limit on
+# converting long integer strings.
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
+
 
 def rat(s):
     fr = Fraction(s)
